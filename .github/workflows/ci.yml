@@ -20,5 +20,6 @@ jobs:
         run: |
           python3 -m f02.sim.run
           python3 -m f02.sim.optimal
+          python3 -m f02.sim.sensitivity
       - name: results are committed
         run: git diff --exit-code f02/results
