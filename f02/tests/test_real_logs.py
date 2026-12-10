@@ -74,11 +74,21 @@ class RealLogs(unittest.TestCase):
         with self.assertRaises(real_logs.AuditError):
             real_logs.audit(broken)
 
+    def test_the_ticket_floor_is_the_first_gate_a_real_rail_meets(self):
+        sc = real_logs.scenarios(self.entries)
+        self.assertEqual(sum(s["clients"] for s in sc["at_the_floor"]["streams"]), 0)
+        self.assertEqual(sum(sc["at_the_floor"]["weights"].values()), 0)
+        # with the floor removed the same logs score, and one owner hits the 40% cap
+        self.assertEqual(sum(s["clients"] for s in sc["floor_removed"]["streams"]), 2)
+        self.assertGreater(sum(sc["floor_removed"]["weights"].values()), 0)
+        self.assertAlmostEqual(max(sc["floor_removed"]["owner_shares"].values()), 0.4, places=6)
+
     def test_the_report_is_generated_from_the_fixture(self):
-        text = real_logs.render(real_logs.audit(self.entries))
+        text = real_logs.render(real_logs.report())
         self.assertIn("gross 1.060000", text)
         self.assertIn("…000001", text)
         self.assertIn("never settled past", text)
+        self.assertIn("at the floor", text)
 
 
 if __name__ == "__main__":

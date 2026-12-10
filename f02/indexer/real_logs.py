@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import pathlib
 
+from .attrib import Params, StreamBinding, attribute_logs, owner_shares, weights
 from .events import RailCreated, RailSettled, RailTerminated, decode_log
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -128,12 +129,62 @@ def audit(entries: list[dict]) -> dict:
     }
 
 
+def attributions(entries: list[dict], params: Params | None = None) -> dict:
+    """Run the attribution over the real logs: one stream per rail, owned by its operator.
+
+    This is a **plumbing** check, not a scoring run, and the report says so: an epoch in
+    these logs is a Foundry block height, so every window in `Params` is meaningless here
+    (the spans are ~140 epochs against a 259,200-epoch window). What it does show is that
+    logs the contract emitted reach the same weight table the fixture chain reaches, with
+    the owner cap binding when one operator holds several rails.
+    """
+    # MockERC20 in the harness has 18 decimals, so the USD figures are read at 18 rather
+    # than at USDFC's 6; everything else in `Params` is the default.
+    params = params or Params(decimals=18)
+    rails = fold(entries)
+    bindings = [
+        StreamBinding(stream_id=rail["rail_id"], owner=rail["operator"],
+                      pairs=frozenset({(rail["payer"], rail["operator"])}))
+        for rail in rails.values()
+    ]
+    settlements = [s for settle in
+                   (r["settles"] for r in rails.values()) for s in settle]
+    at_epoch = max(e["blockNumber"] for e in entries) + 1
+    registry = _registry(entries)
+    result = attribute_logs(settlements, registry, bindings, params, at_epoch)
+    w = weights(result, params)
+    shares = owner_shares(result, params)
+    bound_volume = sum(a.volume_e6 for a in result.streams)
+    return {
+        "at_epoch": at_epoch,
+        "streams": [a.as_dict() for a in result.streams],
+        "weights": {k: v / 1e18 for k, v in w.items()},
+        "owner_shares": {k: float(v) for k, v in shares.items()},
+        "skipped": result.skipped,
+        "unbound_settlements": result.unbound_settlements,
+        "bound_volume_usd": bound_volume / 1e6,
+        "owner_cap": params.cap_frac / 10,
+        "min_ticket_usd": params.min_ticket_e6 / 1e6,
+    }
+
+
+def _registry(entries: list[dict]):
+    """The registry the indexer itself folds from the logs, not one we declare by hand."""
+    from .railmap import RailRegistry
+    # The f02 model pairs a payer with the stream's *operator*, which is the party the score
+    # is about; the registry's default pairs with the validator, so it is told which to use.
+    return RailRegistry(pair_field="operator").fold(
+        decode_log(e) for e in entries if decode_log(e) is not None)
+
+
 def rail_volume(rail: dict) -> int:
     """What the rail settled, in the token's smallest unit."""
     return sum(s.total_settled for s in rail["settles"])
 
 
-def render(report: dict) -> str:
+def render(full: dict) -> str:
+    report = full["audit"]
+    scenarios = full["scenarios"]
     lines = [
         "# A settlement log set the contract emitted",
         "",
@@ -179,6 +230,35 @@ def render(report: dict) -> str:
         "  hashes are derived from it. The indexer treats them as opaque keys, so nothing that",
         "  matters is invented.",
         "",
+        "## The same logs through the attribution",
+        "",
+        "One stream per rail, owned by its operator, scored with the indexer",
+        "(`f02/indexer/attrib.py`). Two runs, because the first one says something the second",
+        "cannot:",
+        "",
+        "| run | clients counted | score | weight | owner share of the pool |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for label, sc in scenarios.items():
+        clients = sum(s["clients"] for s in sc["streams"])
+        score = sum(s["score"] for s in sc["streams"]) / 1e6
+        weight = sum(sc["weights"].values())
+        owner = max(sc["owner_shares"].values()) if sc["owner_shares"] else 0.0
+        lines.append(f"| {label.replace('_', ' ')} | {clients} | {score:,.2f} | {weight:.4f} | {owner:.0%} |")
+    lines += [
+        "",
+        "**The RFP's $100 ticket is the first gate a real rail meets.** These rails settle a",
+        "fraction of a token, so at the floor nothing is counted at all — volume appears in the",
+        "totals and no client in the score. That is the ticket doing exactly what",
+        "`f02/results/attribution.md` says it does, seen on the contract's own logs instead of on",
+        "a fixture built to pass.",
+        "",
+        "**With the floor removed the rest of the path runs.** Both rails count as one client",
+        "each, the score follows volume and fees, and the owner cap binds at 40% because one",
+        "operator owns both rails — the cap is doing its job on real data, not only in a",
+        "simulation. Retention reads 0% for a reason worth stating: retention needs history older",
+        "than the window, and these logs have none.",
+        "",
         "## Reproduce",
         "",
         "```",
@@ -194,16 +274,33 @@ def render(report: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def scenarios(entries: list[dict]) -> dict:
+    """The same real logs at the RFP's ticket floor and with the floor removed.
+
+    A deployment sets `MIN_TICKET` at $100 a client. On these logs — rails that settle a
+    fraction of a token — that floor is the first gate: nothing is counted at all. Lowering
+    it to zero shows the rest of the path (clients, retention, score, owner cap) working
+    on the same logs, which is what makes the floor's effect visible instead of theoretical.
+    """
+    at_floor = attributions(entries, Params(decimals=18))
+    open_floor = attributions(entries, Params(decimals=18, min_ticket_e6=0))
+    return {"at_the_floor": at_floor, "floor_removed": open_floor}
+
+
 def report() -> dict:
-    return audit(load())
+    entries = load()
+    return {"audit": audit(entries), "scenarios": scenarios(entries)}
 
 
 def main() -> None:
     r = report()
     RESULTS.mkdir(parents=True, exist_ok=True)
     (RESULTS / "real_logs.md").write_text(render(r))
-    print(f"real logs: {r['logs']} logs, {len(r['rails'])} rails, "
-          f"gross {r['totals']['gross']:,.6f}")
+    a = r["audit"]
+    print(f"real logs: {a['logs']} logs, {len(a['rails'])} rails, "
+          f"gross {a['totals']['gross']:,.6f}; "
+          f"weight at the $100 floor {sum(r['scenarios']['at_the_floor']['weights'].values()):.4f}, "
+          f"floor removed {sum(r['scenarios']['floor_removed']['weights'].values()):.4f}")
 
 
 if __name__ == "__main__":

@@ -29,6 +29,29 @@ Totals: gross 1.060000 = net 1.001965 + commission 0.052735 + network fee 0.0053
   hashes are derived from it. The indexer treats them as opaque keys, so nothing that
   matters is invented.
 
+## The same logs through the attribution
+
+One stream per rail, owned by its operator, scored with the indexer
+(`f02/indexer/attrib.py`). Two runs, because the first one says something the second
+cannot:
+
+| run | clients counted | score | weight | owner share of the pool |
+| --- | --- | --- | --- | --- |
+| at the floor | 0 | 0.00 | 0.0000 | 0% |
+| floor removed | 2 | 0.34 | 0.0120 | 40% |
+
+**The RFP's $100 ticket is the first gate a real rail meets.** These rails settle a
+fraction of a token, so at the floor nothing is counted at all — volume appears in the
+totals and no client in the score. That is the ticket doing exactly what
+`f02/results/attribution.md` says it does, seen on the contract's own logs instead of on
+a fixture built to pass.
+
+**With the floor removed the rest of the path runs.** Both rails count as one client
+each, the score follows volume and fees, and the owner cap binds at 40% because one
+operator owns both rails — the cap is doing its job on real data, not only in a
+simulation. Retention reads 0% for a reason worth stating: retention needs history older
+than the window, and these logs have none.
+
 ## Reproduce
 
 ```

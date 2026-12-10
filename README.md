@@ -2,7 +2,7 @@
 
 **One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
 
-**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `99 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `100 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
 
 **Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
 
@@ -19,7 +19,7 @@ FIP-DRAFT.md   the FIP itself: objects, calls, parameters, refusals, migration, 
 ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
-f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit (99 tests)
+f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit (100 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```
@@ -41,7 +41,7 @@ the service stream.
 No third-party dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s f02/tests -t .   # 99 tests
+python3 -m unittest discover -s f02/tests -t .   # 100 tests
 python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
 python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
 python3 -m f02.sim.sensitivity                   # break-even pool per parameter -> f02/results/sensitivity.md
@@ -133,6 +133,12 @@ that and writes `f02/results/real_logs.md`.
 What it does not prove is stated there too: there is no chain in a Foundry test, so the
 chain coordinates are synthetic (the indexer treats them as opaque keys), and a production
 range still needs an archive endpoint and block bounds.
+
+The same file runs the logs through the attribution, and the first thing it shows is the
+RFP's own ticket: at the $100 floor nothing is counted (volume yes, clients no); with the
+floor removed both rails score and the owner cap binds at 40% because one operator owns
+both. That is the ticket and the cap doing their jobs on the contract's logs rather than on
+a fixture built to pass.
 
 ## The reference indexer (M3)
 
