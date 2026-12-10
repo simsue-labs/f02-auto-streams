@@ -326,12 +326,22 @@ The SWA must refuse (revert), not clip, these:
    whole reserve forfeits on a proven challenge. Its break-even detection latency is
    `2H` — the attacker loses `H` months of holdback and has been paid only `L - H`
    months, so a 6-month reserve absorbs a year of undetected operation, twice a
-   posted bond of the same face value (`f02/results/reserve.md`); `f02/indexer/payoff.py` turns the ledger into what a stream is actually paid, and `f02/results/attribution.md` shows the holdback and the forfeiture for every stream in the fixture at $100k/day of reward. The cost is
-   working capital for the honest operator (6 months of receivables, 5% of revenue a
-   month at a 10% cost of capital), and the FIP states it rather than discovering it.
+   posted bond of the same face value (`f02/results/reserve.md`).
+
+   `f02/indexer/payoff.py` turns that ledger into what a stream is actually paid, and
+   `f02/results/attribution.md` prints the holdback and the forfeiture for every stream
+   in the fixture at $100k/day of reward: the heaviest stream is paid $44,336 a day,
+   holds $7,980,426 at steady state (6.0 months of its own payouts) and loses $5,320,284
+   if a challenge lands in month four. The cost is working capital for the honest
+   operator (6 months of receivables, 5% of revenue a month at a 10% cost of capital),
+   and the FIP states it rather than discovering it.
 
    **The answer this FIP adopts:** `MIN_TICKET` stays modest and is documented as
-   the price of breadth only. The Sybil defence is the `P_open` gate (§7) — which
+   the price of breadth only, and the gate is a quote with an expiry rather than a
+   number — `k` is floored to the measured break-even ratio and re-quoted every
+   quarter, because a gate fixed on the day it was measured stops being a gate
+   (`f02/results/gate.md`; the same rule is written as `GATE_K` in RFP 4's SPEC §7.4).
+   The Sybil defence is the `P_open` gate (§7) — which
    holds the envelope at `F_honest` itself, 1.0% of a $100k/day reward when honest
    fees are $1k/day, not 1.67% and not 3% — plus the bond (§4), which is
    proportional to the weight captured and therefore does not exclude small honest
