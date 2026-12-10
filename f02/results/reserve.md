@@ -1,6 +1,7 @@
 # The rolling reserve, month by month
 
-`results/bond.md` and `results/bond_cap.md` end on the same mechanism — hold back
+The sibling repository for RFP 4 (github.com/simsue-labs/sra-orchestrators) compares
+bond shapes in its bond and bond-cap tables, and both end on the same mechanism — hold back
 `H` months of a stream's payouts and forfeit the whole holdback on proof — because
 it is the only bond shape whose strength does not depend on when a challenge lands.
 This run is its ledger, `f02/indexer/reserve.py`, over a stream that earns $10,500 a
@@ -30,7 +31,7 @@ month (35% of a $1k/day stream) with $60 a month of fee burn to hold the score.
    attacker loses `H` months of holdback and has been paid only `L - H` months, so
    the net is `I x (L - 2H) - burn`: at `H = 6` it turns positive in month 13, not
    month 7. A posted bond of `H` months has a break-even latency of `H`
-   (`results/bond.md`), so the reserve is twice as strong for the same face value —
+   (sibling RFP 4 repository, bond table), so the reserve is twice as strong for the same face value —
    which is the quantitative reason to prefer it over a posted bond whose accounting
    treats the deposit as a cost only when it is slashed.
    That `2H` still has to be measured against detection latency is the point of

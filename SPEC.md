@@ -386,7 +386,7 @@ outside f02 — the same shape as the service stream.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s f02/tests -t .     # the whole suite, 140 tests
+python3 -m unittest discover -s f02/tests -t .     # the whole suite, 145 tests
 python3 -m f02.sim.run                             # dynamic scenarios
 python3 -m f02.sim.optimal                         # cheapest path to the cap
 python3 -m f02.sim.budget                          # all six attacks, one parameter set

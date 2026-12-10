@@ -268,7 +268,7 @@ def render(full: dict) -> str:
         "",
         "The generator itself runs in a checkout of `FilOzone/filecoin-pay` at commit `04ded6a`:",
         "copy `f02/onchain/RealLogs.t.sol` into its `test/`, add",
-        '`fs_permissions = [{ access = "read-write", path = "./" }]` to `foundry.toml`, then',
+        '`fs_permissions = [{ access = "read-write", path = "./" }]` to that checkout\'s `foundry.toml`, then',
         "`forge test --match-contract RealLogsTest -vv` writes `real_logs.jsonl`.",
     ]
     return "\n".join(lines) + "\n"
