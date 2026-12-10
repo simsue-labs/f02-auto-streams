@@ -2,7 +2,7 @@
 
 **One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
 
-**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `93 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `99 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
 
 **Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
 
@@ -19,7 +19,7 @@ FIP-DRAFT.md   the FIP itself: objects, calls, parameters, refusals, migration, 
 ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
-f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve and its payoff plan (93 tests)
+f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit (99 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```
@@ -41,7 +41,7 @@ the service stream.
 No third-party dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s f02/tests -t .   # 93 tests
+python3 -m unittest discover -s f02/tests -t .   # 99 tests
 python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
 python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
 python3 -m f02.sim.sensitivity                   # break-even pool per parameter -> f02/results/sensitivity.md
@@ -119,6 +119,20 @@ list, the refusal table, every parameter with its unit and who may change it,
 migration and rollback, and the open questions — including the one the indexer
 run made impossible to ignore, that the minimum ticket is not priced to what the
 cap earns.
+
+## Logs the contract itself emitted (M2 calibration)
+
+`f02/fixtures/real_logs.jsonl` is not a fixture this repository wrote: it is what the real
+`FilecoinPayV1` contract emitted when `f02/onchain/RealLogs.t.sol` ran it through deposits,
+two rails, settlements, a termination and a hatch settlement in Foundry. Ten of its logs
+decode, the fee split holds on every settlement, the operator commission is the declared
+`commissionRateBps` of the post-fee amount, `settledUpTo` never rewinds, and the terminated
+rail is never settled past its `endEpoch` — `python3 -m f02.indexer.real_logs` checks all of
+that and writes `f02/results/real_logs.md`.
+
+What it does not prove is stated there too: there is no chain in a Foundry test, so the
+chain coordinates are synthetic (the indexer treats them as opaque keys), and a production
+range still needs an archive endpoint and block bounds.
 
 ## The reference indexer (M3)
 
