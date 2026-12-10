@@ -25,6 +25,9 @@ governance vote (out of scope per the RFP).
   pool size and bond size; a parameter recommendation table with the
   assumptions spelled out.
 * A `report/simulation.pdf` (8–12 pages) and the raw CSVs behind every figure.
+* Delivered ahead of schedule: the reference indexer that M3 asks for
+  (`f02/indexer/`) plus a run of it (`f02/results/attribution.md`), because the
+  attribution question turned out to bound M2's ticket parameter.
 * Acceptance: every figure regenerates from the committed scripts; the report
   states where the model is wrong.
 
@@ -33,6 +36,8 @@ governance vote (out of scope per the RFP).
 * The attribution interface as a draft FRC text: `Attributed(...)` event,
   recomputation rules, fee-waiver tagging, and a reference indexer that rebuilds
   weights from Filecoin Pay settlement events on Calibration.
+  **Indexer done** (`f02/indexer/`, 30 tests, `f02/results/attribution.md`);
+  the FRC text remains.
 * A red-team pass with an explicit adversary budget: for each attack in
   `ATTACKS.md`, the cheapest path to the cap under the recommended parameters,
   and the parameter change that would close it.

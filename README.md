@@ -103,6 +103,37 @@ time to the model, runs the suite that must notice, and restores the source afte
 
 Last run 2026-12-11: 3/3 caught.
 
+## The reference indexer (M3)
+
+`f02/indexer/` rebuilds every stream's attribution from Filecoin Pay settlement
+logs alone — no trusted writer, no price feed, no third-party package (keccak is
+implemented there, so a clean clone runs it):
+
+```bash
+python3 -m f02.indexer.demo          # rebuild the tables in f02/results/attribution.md
+python3 -m unittest f02.tests.test_indexer
+```
+
+It decodes the contract's own `RailCreated`, `RailSettled` and `RailTerminated`
+events (topic0 checked against keccak), refuses a log whose
+`totalSettled != netPayee + commission + networkFee`, keeps logs keyed by
+(blockHash, txHash, logIndex) so a re-delivery changes nothing and a reorg is
+rolled back rather than double counted, and emits the `Attributed` event this
+repository proposes. Calibration was reset, so the fixtures are synthesised —
+but ABI-exact: the same decoder reads them, and every amount split obeys the
+contract's arithmetic.
+
+`f02/results/attribution.md` shows the run: five streams, shuffled/paged/
+duplicated delivery giving identical answers, one malformed log rejected by
+name, one railId conflict, 26 settlements on unbound rails reported and never
+scored, and the weights staying under the pool and the 40% owner cap.
+
+The run also prices the ticket, and the number is uncomfortable: a Sybil swarm
+of 40 keys at the minimum ticket takes the whole per-stream cap for about $3 a
+day of fee, and the ticket that would make the cap cost what it earns is two to
+three orders of magnitude above the RFP's $100. That is stated as the honest gap
+in `attribution.md` and in `SPEC.md` §8.
+
 ## Layout
 
 * `f02/sim/fixed.py` — exact 1e-18 weight arithmetic; `normalise` water-fills and

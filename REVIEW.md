@@ -13,12 +13,20 @@ Written so a reviewer can check the claim instead of trusting the prose.
 | Normalisation: how weights are scaled so the non-burn sum never exceeds 1, and where the remainder goes | `SPEC.md` §1, §4; `fixed.py::normalise` | water-filling into the pool, each stream capped at 40%; the rounding remainder is dropped to burn, never handed out |
 | Safety rails: per-stream caps, rate limits, minimum lifetime, emergency override | `SPEC.md` §6 (table), §6.4 | cap 40% of `P_open`; one increase per crank; 30-day minimum; governance may pause/cancel without a vote, never restore without the timelock |
 | Migration: how existing FIP-approved streams coexist | `SPEC.md` §7 | Phase 1 streams pinned; the open pool is carved from burn, not from `w1`/`w2`; legacy streams convert when their term ends |
+| Attribution: an event an observer can recompute a share from | `f02/indexer/`, `f02/results/attribution.md`; `SPEC.md` §3.1 | implemented: decodes `RailCreated`/`RailSettled`/`RailTerminated`, rebuilds F/C/retention, emits `Attributed(streamId, payer, operator, volumeUsd, feeUsd, epoch)`; identical output under shuffled, paged, duplicated delivery; reorg rolled back, not double counted; 30 tests |
 | Mechanism design, spec for SWA and f02 changes, attack analysis, comparison with Bittensor dTAO/Taoflow, simulation | `SPEC.md` §7.1; `ATTACKS.md`; `BITTAENSOR.md`; `f02/sim` | all present; the Bittensor section documents the June 2026 revert, which the RFP text predates |
 
 ## What is *not* done yet (the grant's work)
 
-* the attribution interface is described, not implemented (`SPEC.md` §3.1 is a
-  draft event, not a reference indexer);
+* the attribution interface **is** implemented (`f02/indexer/`), but against a
+  synthetic chain: Calibration was reset, so the reference run reads ABI-exact
+  fixtures, not archived logs. A real run needs an archive endpoint and one
+  parameter file — the code path is the same;
+* the minimum ticket is not indexed to the cap's value. At the RFP's $100 a
+  40-key Sybil swarm takes the per-stream cap for ~$3/day of fee; pricing the
+  cap at what it earns implies a ticket two to three orders of magnitude higher
+  (`f02/results/attribution.md`, `SPEC.md` §8). This is the most important open
+  parameter, and it is stated rather than hidden;
 * the simulation's attacker is adaptive (re-optimises every 30 days) and there
   is a parameter sweep, but neither is calibrated against real Filecoin Pay
   volume distribution — that calibration is M2;
@@ -28,7 +36,8 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 ## Claims a reviewer can falsify in a minute
 
-1. `python3 -m unittest discover -s f02/tests -t .` — 18 tests, all pass.
+1. `python3 -m unittest discover -s f02/tests -t .` — 54 tests, all pass.
+   `python3 -m f02.indexer.demo` regenerates `f02/results/attribution.md`.
 2. Break an invariant: change `MAX_STREAMS` to 9 in `mechanism.py` and watch
    `test_table_never_exceeds_eight` fail.
 3. `python3 -m f02.sim.optimal` — the cost-to-cap table reproduces.

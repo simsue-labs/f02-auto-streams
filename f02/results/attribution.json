@@ -1,0 +1,112 @@
+{
+  "at_epoch": 618400,
+  "logs": 2577,
+  "deliveries": {
+    "in_order": 2577,
+    "shuffled": 2577,
+    "paged": 2577,
+    "duplicated": 2577,
+    "head_first": 2577
+  },
+  "rejected": 1,
+  "rejected_reasons": [
+    "rail 1093 log 8583:2575: settled 1000 != net 900 + commission 50 + network 40"
+  ],
+  "registry_conflicts": [
+    {
+      "rail_id": 1094,
+      "first": [
+        "0x000000000000000000000000000000000000bad1",
+        "0x000000000000000000000000000000000000beef"
+      ],
+      "second": [
+        "0x000000000000000000000000000000000000bad2",
+        "0x000000000000000000000000000000000000beef"
+      ],
+      "block": 5024
+    }
+  ],
+  "streams": [
+    {
+      "stream_id": 3,
+      "owner": "0x00000000000000000000000000000000000a11ce",
+      "volume_usd": 38280.0,
+      "fee_usd": 381.843,
+      "clients": 25,
+      "retained_clients": 25,
+      "retention_bps": 10000,
+      "settlements": 319,
+      "score": 195408035
+    },
+    {
+      "stream_id": 4,
+      "owner": "0x0000000000000000000000000000000000000b0b",
+      "volume_usd": 34400.0,
+      "fee_usd": 172.0,
+      "clients": 10,
+      "retained_clients": 0,
+      "retention_bps": 0,
+      "settlements": 86,
+      "score": 41472883
+    },
+    {
+      "stream_id": 5,
+      "owner": "0x00000000000000000000000000000000000a11ce",
+      "volume_usd": 445000.0,
+      "fee_usd": 2225.0,
+      "clients": 1,
+      "retained_clients": 1,
+      "retention_bps": 10000,
+      "settlements": 89,
+      "score": 94339811
+    },
+    {
+      "stream_id": 6,
+      "owner": "0x0000000000000000000000000000000000005b1b",
+      "volume_usd": 51000.0,
+      "fee_usd": 255.0,
+      "clients": 40,
+      "retained_clients": 40,
+      "retention_bps": 10000,
+      "settlements": 510,
+      "score": 201990099
+    },
+    {
+      "stream_id": 7,
+      "owner": "0x00000000000000000000000000000000000a11ce",
+      "volume_usd": 28650.0,
+      "fee_usd": 143.25,
+      "clients": 15,
+      "retained_clients": 15,
+      "retention_bps": 10000,
+      "settlements": 191,
+      "score": 92709223
+    }
+  ],
+  "weights": {
+    "3": 6131136302778077,
+    "4": 3066223406398594,
+    "5": 2960012570718100,
+    "6": 12000000000000000,
+    "7": 2908851126503821
+  },
+  "owner_shares_of_pool": {
+    "0x0000000000000000000000000000000000000b0b": 0.10220744687995313,
+    "0x0000000000000000000000000000000000005b1b": 0.4,
+    "0x00000000000000000000000000000000000a11ce": 0.3999999999999999
+  },
+  "history_from_epoch": 100000,
+  "unbound": {
+    "settlements": 26,
+    "volume_usd": 1040.0
+  },
+  "skipped": {},
+  "notes": [],
+  "attributed_logs": 91,
+  "params": {
+    "pool_usd_reward_frac": 0.03,
+    "cap_frac": 4,
+    "window_days": 90,
+    "min_ticket_usd": 100.0
+  }
+}

@@ -166,9 +166,18 @@ cluster still pays the network fee, still needs `MIN_TICKET`, and still needs
 prices it.
 
 A future FRC can add the attribution interface the RFP asks for: an event
-`Attributed(streamId, payer, operator, volumeUsd, feeUsd, epoch)` emitted by the
-indexer and re-derivable from Filecoin Pay settlement events, so any observer
-can recompute a share without trusting the writer.
+`Attributed(uint256 indexed streamId, address indexed payer, address indexed
+operator, uint256 volumeUsd, uint256 feeUsd, uint256 epoch)` (amounts in 6-decimal
+USD) emitted by the indexer and re-derivable from Filecoin Pay settlement events,
+so any observer can recompute a share without trusting the writer.
+
+`f02/indexer/` is that reference implementation: it decodes `RailCreated`,
+`RailSettled` and `RailTerminated` from the contract's own event shapes, folds
+them into rail -> (payer, operator), rebuilds F/C/retention over the window,
+applies the same `normalise` + owner cap as the model, and emits the event
+above. `f02/results/attribution.md` is a run of it. Two rules it enforces that
+the prose only implied: a settlement whose split does not add up is refused by
+name, and a settlement past a rail's `endEpoch` is not credited.
 
 ---
 
@@ -353,6 +362,14 @@ outside f02 — the same shape as the service stream.
   market and is the reason `P_open` starts small; a larger market needs more
   slots and a cartel test that looks across owners, which needs an f02 change
   beyond this RFP.
+* **The minimum ticket is not priced to the cap.** `MIN_TICKET = 100 USD` is a
+  fixed dollar number; the cap it competes for is a fraction of a token-denominated
+  reward. In the attribution run, 40 keys paying exactly the ticket take the whole
+  per-stream cap for roughly $3/day of network fee, and making the cap cost what it
+  earns implies a ticket two to three orders of magnitude higher (table in
+  `f02/results/attribution.md`). A FIP must either index the ticket to the cap's
+  value, or make the client term require history as well as breadth, or start
+  `P_open` far lower than 3%. This is the largest open parameter in the design.
 * **The 8-slot cap is the real limit.** This design makes the cap survivable,
   not irrelevant.
 
