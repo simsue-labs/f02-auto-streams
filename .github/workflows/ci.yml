@@ -23,6 +23,7 @@ jobs:
           python3 -m f02.sim.sensitivity
           python3 -m f02.indexer.demo
           python3 scripts/gate_run.py
+          python3 scripts/reserve_run.py
       - name: results are committed
         run: git diff --exit-code f02/results
       - name: every mutant must be caught

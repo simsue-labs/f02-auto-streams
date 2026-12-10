@@ -320,6 +320,16 @@ The SWA must refuse (revert), not clip, these:
    near-free attack but not its profit at the margin ($187/day at a $100k reward
    and $1k of honest fees, before the bond).
 
+   **The mechanism this FIP adopts for the payout side is a rolling reserve.**
+   `f02/indexer/reserve.py` implements it: every attributed payout lands in the
+   stream's reserve, releases `H` months behind the epoch it was earned in, and the
+   whole reserve forfeits on a proven challenge. Its break-even detection latency is
+   `2H` — the attacker loses `H` months of holdback and has been paid only `L - H`
+   months, so a 6-month reserve absorbs a year of undetected operation, twice a
+   posted bond of the same face value (`f02/results/reserve.md`). The cost is
+   working capital for the honest operator (6 months of receivables, 5% of revenue a
+   month at a 10% cost of capital), and the FIP states it rather than discovering it.
+
    **The answer this FIP adopts:** `MIN_TICKET` stays modest and is documented as
    the price of breadth only. The Sybil defence is the `P_open` gate (§7) — which
    holds the envelope at `F_honest` itself, 1.0% of a $100k/day reward when honest
