@@ -103,6 +103,1298 @@
   "skipped": {},
   "notes": [],
   "attributed_logs": 91,
+  "reserve": {
+    "holdback_months": 6,
+    "challenge_month": 4,
+    "reward_usd_per_day": 100000,
+    "streams": {
+      "3": {
+        "honest": {
+          "weight_share": 0.22652352382965424,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 22652.352383,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": null,
+          "earned_usd": 12232270.28682,
+          "released_usd": 12232270.28682,
+          "forfeited_usd": 0.0,
+          "held_usd": 0.0,
+          "fully_released": true,
+          "held_at_horizon_usd": 4077423.42894,
+          "steady_state_months_of_payout": 6.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 679570.57149
+            },
+            {
+              "month": 2,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 1359141.14298
+            },
+            {
+              "month": 3,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 2038711.71447
+            },
+            {
+              "month": 4,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 2718282.28596
+            },
+            {
+              "month": 5,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 3397852.85745
+            },
+            {
+              "month": 6,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 7,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 8,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 9,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 10,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 11,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 12,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 13,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 14,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 15,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 16,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 17,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            },
+            {
+              "month": 18,
+              "earned_usd": 679570.57149,
+              "released_usd": 679570.57149,
+              "held_usd": 4077423.42894
+            }
+          ]
+        },
+        "caught": {
+          "weight_share": 0.22652352382965424,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 22652.352383,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": 4,
+          "earned_usd": 2718282.28596,
+          "released_usd": 0.0,
+          "forfeited_usd": 2718282.28596,
+          "held_usd": 0.0,
+          "fully_released": false,
+          "held_at_horizon_usd": 0.0,
+          "steady_state_months_of_payout": 0.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 679570.57149
+            },
+            {
+              "month": 2,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 1359141.14298
+            },
+            {
+              "month": 3,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 2038711.71447
+            },
+            {
+              "month": 4,
+              "earned_usd": 679570.57149,
+              "released_usd": 0.0,
+              "held_usd": 2718282.28596
+            },
+            {
+              "month": 5,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 6,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 7,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 8,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 9,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 10,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 11,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 12,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 13,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 14,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 15,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 16,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 17,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 18,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            }
+          ]
+        },
+        "challenge_month": 4,
+        "attacker_net_usd": 0.0,
+        "forfeited_usd": 2718282.28596
+      },
+      "4": {
+        "honest": {
+          "weight_share": 0.11328597124021829,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 11328.597124,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": null,
+          "earned_usd": 6117442.44696,
+          "released_usd": 6117442.44696,
+          "forfeited_usd": 0.0,
+          "held_usd": 0.0,
+          "fully_released": true,
+          "held_at_horizon_usd": 2039147.48232,
+          "steady_state_months_of_payout": 6.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 339857.91372
+            },
+            {
+              "month": 2,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 679715.82744
+            },
+            {
+              "month": 3,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 1019573.74116
+            },
+            {
+              "month": 4,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 1359431.65488
+            },
+            {
+              "month": 5,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 1699289.5686
+            },
+            {
+              "month": 6,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 7,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 8,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 9,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 10,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 11,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 12,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 13,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 14,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 15,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 16,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 17,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            },
+            {
+              "month": 18,
+              "earned_usd": 339857.91372,
+              "released_usd": 339857.91372,
+              "held_usd": 2039147.48232
+            }
+          ]
+        },
+        "caught": {
+          "weight_share": 0.11328597124021829,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 11328.597124,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": 4,
+          "earned_usd": 1359431.65488,
+          "released_usd": 0.0,
+          "forfeited_usd": 1359431.65488,
+          "held_usd": 0.0,
+          "fully_released": false,
+          "held_at_horizon_usd": 0.0,
+          "steady_state_months_of_payout": 0.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 339857.91372
+            },
+            {
+              "month": 2,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 679715.82744
+            },
+            {
+              "month": 3,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 1019573.74116
+            },
+            {
+              "month": 4,
+              "earned_usd": 339857.91372,
+              "released_usd": 0.0,
+              "held_usd": 1359431.65488
+            },
+            {
+              "month": 5,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 6,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 7,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 8,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 9,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 10,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 11,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 12,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 13,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 14,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 15,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 16,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 17,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 18,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            }
+          ]
+        },
+        "challenge_month": 4,
+        "attacker_net_usd": 0.0,
+        "forfeited_usd": 1359431.65488
+      },
+      "5": {
+        "honest": {
+          "weight_share": 0.10936186132337687,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 10936.186132,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": null,
+          "earned_usd": 5905540.51128,
+          "released_usd": 5905540.51128,
+          "forfeited_usd": 0.0,
+          "held_usd": 0.0,
+          "fully_released": true,
+          "held_at_horizon_usd": 1968513.50376,
+          "steady_state_months_of_payout": 6.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 328085.58396
+            },
+            {
+              "month": 2,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 656171.16792
+            },
+            {
+              "month": 3,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 984256.75188
+            },
+            {
+              "month": 4,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 1312342.33584
+            },
+            {
+              "month": 5,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 1640427.9198
+            },
+            {
+              "month": 6,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 7,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 8,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 9,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 10,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 11,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 12,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 13,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 14,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 15,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 16,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 17,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            },
+            {
+              "month": 18,
+              "earned_usd": 328085.58396,
+              "released_usd": 328085.58396,
+              "held_usd": 1968513.50376
+            }
+          ]
+        },
+        "caught": {
+          "weight_share": 0.10936186132337687,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 10936.186132,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": 4,
+          "earned_usd": 1312342.33584,
+          "released_usd": 0.0,
+          "forfeited_usd": 1312342.33584,
+          "held_usd": 0.0,
+          "fully_released": false,
+          "held_at_horizon_usd": 0.0,
+          "steady_state_months_of_payout": 0.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 328085.58396
+            },
+            {
+              "month": 2,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 656171.16792
+            },
+            {
+              "month": 3,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 984256.75188
+            },
+            {
+              "month": 4,
+              "earned_usd": 328085.58396,
+              "released_usd": 0.0,
+              "held_usd": 1312342.33584
+            },
+            {
+              "month": 5,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 6,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 7,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 8,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 9,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 10,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 11,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 12,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 13,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 14,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 15,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 16,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 17,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 18,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            }
+          ]
+        },
+        "challenge_month": 4,
+        "attacker_net_usd": 0.0,
+        "forfeited_usd": 1312342.33584
+      },
+      "6": {
+        "honest": {
+          "weight_share": 0.4433570143798909,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 44335.701438,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": null,
+          "earned_usd": 23941278.77652,
+          "released_usd": 23941278.77652,
+          "forfeited_usd": 0.0,
+          "held_usd": 0.0,
+          "fully_released": true,
+          "held_at_horizon_usd": 7980426.25884,
+          "steady_state_months_of_payout": 6.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 1330071.04314
+            },
+            {
+              "month": 2,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 2660142.08628
+            },
+            {
+              "month": 3,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 3990213.12942
+            },
+            {
+              "month": 4,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 5320284.17256
+            },
+            {
+              "month": 5,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 6650355.2157
+            },
+            {
+              "month": 6,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 7,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 8,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 9,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 10,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 11,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 12,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 13,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 14,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 15,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 16,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 17,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            },
+            {
+              "month": 18,
+              "earned_usd": 1330071.04314,
+              "released_usd": 1330071.04314,
+              "held_usd": 7980426.25884
+            }
+          ]
+        },
+        "caught": {
+          "weight_share": 0.4433570143798909,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 44335.701438,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": 4,
+          "earned_usd": 5320284.17256,
+          "released_usd": 0.0,
+          "forfeited_usd": 5320284.17256,
+          "held_usd": 0.0,
+          "fully_released": false,
+          "held_at_horizon_usd": 0.0,
+          "steady_state_months_of_payout": 0.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 1330071.04314
+            },
+            {
+              "month": 2,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 2660142.08628
+            },
+            {
+              "month": 3,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 3990213.12942
+            },
+            {
+              "month": 4,
+              "earned_usd": 1330071.04314,
+              "released_usd": 0.0,
+              "held_usd": 5320284.17256
+            },
+            {
+              "month": 5,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 6,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 7,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 8,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 9,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 10,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 11,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 12,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 13,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 14,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 15,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 16,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 17,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 18,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            }
+          ]
+        },
+        "challenge_month": 4,
+        "attacker_net_usd": 0.0,
+        "forfeited_usd": 5320284.17256
+      },
+      "7": {
+        "honest": {
+          "weight_share": 0.1074716292268597,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 10747.162923,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": null,
+          "earned_usd": 5803467.97842,
+          "released_usd": 5803467.97842,
+          "forfeited_usd": 0.0,
+          "held_usd": 0.0,
+          "fully_released": true,
+          "held_at_horizon_usd": 1934489.32614,
+          "steady_state_months_of_payout": 6.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 322414.88769
+            },
+            {
+              "month": 2,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 644829.77538
+            },
+            {
+              "month": 3,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 967244.66307
+            },
+            {
+              "month": 4,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 1289659.55076
+            },
+            {
+              "month": 5,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 1612074.43845
+            },
+            {
+              "month": 6,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 7,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 8,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 9,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 10,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 11,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 12,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 13,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 14,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 15,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 16,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 17,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            },
+            {
+              "month": 18,
+              "earned_usd": 322414.88769,
+              "released_usd": 322414.88769,
+              "held_usd": 1934489.32614
+            }
+          ]
+        },
+        "caught": {
+          "weight_share": 0.1074716292268597,
+          "reward_usd_per_day": 100000,
+          "payout_usd_per_day": 10747.162923,
+          "months": 6,
+          "horizon_months": 18,
+          "challenge_month": 4,
+          "earned_usd": 1289659.55076,
+          "released_usd": 0.0,
+          "forfeited_usd": 1289659.55076,
+          "held_usd": 0.0,
+          "fully_released": false,
+          "held_at_horizon_usd": 0.0,
+          "steady_state_months_of_payout": 0.0,
+          "breakeven_detection_months": 12,
+          "months_table": [
+            {
+              "month": 1,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 322414.88769
+            },
+            {
+              "month": 2,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 644829.77538
+            },
+            {
+              "month": 3,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 967244.66307
+            },
+            {
+              "month": 4,
+              "earned_usd": 322414.88769,
+              "released_usd": 0.0,
+              "held_usd": 1289659.55076
+            },
+            {
+              "month": 5,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 6,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 7,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 8,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 9,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 10,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 11,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 12,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 13,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 14,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 15,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 16,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 17,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            },
+            {
+              "month": 18,
+              "earned_usd": 0.0,
+              "released_usd": 0.0,
+              "held_usd": 0.0
+            }
+          ]
+        },
+        "challenge_month": 4,
+        "attacker_net_usd": 0.0,
+        "forfeited_usd": 1289659.55076
+      }
+    }
+  },
   "params": {
     "pool_usd_reward_frac": 0.03,
     "cap_frac": 4,

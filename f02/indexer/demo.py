@@ -22,6 +22,7 @@ import json
 import pathlib
 
 from .attrib import Params, attribute_logs, attributed_logs, owner_shares, weights
+from .payoff import compare as payoff_compare
 from .ticket import report as ticket_report
 from .events import Attributed, decode_log
 from .fixtures import PAYMENTS, default_chain
@@ -31,6 +32,14 @@ from .replay import LogStore
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 FIXTURES = ROOT / "fixtures"
+
+# The reserve the bond analysis recommends: six months held back, and a challenge
+# proven four months in (the case that costs the attacker everything).
+HOLDBACK_MONTHS = 6
+CHALLENGE_MONTH = 4
+# One reward rate at a time; `results/ticket.py` prices 50k / 100k / 200k a day and
+# this table uses the middle one rather than a range that hides the number.
+REWARD_USD_PER_DAY = 100_000
 
 
 def run() -> dict:
@@ -85,6 +94,24 @@ def run() -> dict:
         owned = sum(w[x.stream_id] for x in result.streams if x.owner == a.owner)
         assert owned <= params.owner_cap, f"owner cap broken for {a.owner}"
 
+    # What the reserve in `reserve.py` does to these weights: an honest stream is paid
+    # H months late, and a challenge proven inside the holdback takes the whole thing.
+    reward = REWARD_USD_PER_DAY
+    total_weight = sum(w.values())
+    reserve_rows = {}
+    for a in result.streams:
+        c = payoff_compare(w[a.stream_id], total_weight, reward,
+                           months=HOLDBACK_MONTHS, horizon_months=18,
+                           challenge_month=CHALLENGE_MONTH)
+        assert c["honest"]["fully_released"], (
+            f"stream {a.stream_id}: an honest stream must be paid everything it earned")
+        assert c["caught"]["released_usd"] == 0, (
+            f"stream {a.stream_id}: a forfeited stream must not be paid")
+        assert abs(c["caught"]["forfeited_usd"]
+                   - CHALLENGE_MONTH * 30 * c["honest"]["payout_usd_per_day"]) < 1e-6, (
+            f"stream {a.stream_id}: forfeited holdback != the months accrued")
+        reserve_rows[str(a.stream_id)] = c
+
     return {
         "at_epoch": at,
         "logs": len(store),
@@ -101,6 +128,12 @@ def run() -> dict:
         "skipped": result.skipped,
         "notes": result.notes,
         "attributed_logs": len(emitted),
+        "reserve": {
+            "holdback_months": HOLDBACK_MONTHS,
+            "challenge_month": CHALLENGE_MONTH,
+            "reward_usd_per_day": reward,
+            "streams": reserve_rows,
+        },
         "params": {"pool_usd_reward_frac": pool / 1e18, "cap_frac": params.cap_frac,
                    "window_days": params.window_days, "min_ticket_usd": params.min_ticket_e6 / 1e6},
     }
@@ -158,6 +191,49 @@ def render(out: dict) -> str:
         f"${out['unbound']['volume_usd']:,.0f} — reported, never scored",
     ]
     lines += [f"- {n}" for n in out["notes"]]
+    rsv = out["reserve"]
+    lines += [
+        "",
+        "## What the reserve pays, and what a challenge costs",
+        "",
+        f"`f02/indexer/payoff.py` puts the `Reserve` ledger in front of these weights: {rsv['holdback_months']} months "
+        f"of a stream's payouts are held back, released in order, and forfeited whole when self-dealing is proven. "
+        f"At ${rsv['reward_usd_per_day']:,} a day of reward:",
+        "",
+        "| stream | payout $/day | holdback held at 18 months | caught in month "
+        f"{rsv['challenge_month']} — forfeited | paid to the attacker |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    for s in out["streams"]:
+        c = rsv["streams"][str(s["stream_id"])]
+        lines.append(
+            f"| {s['stream_id']} | ${c['honest']['payout_usd_per_day']:,.2f} | "
+            f"${c['honest']['held_at_horizon_usd']:,.0f} | ${c['caught']['forfeited_usd']:,.0f} | "
+            f"${c['caught']['released_usd']:,.0f} |")
+    top = max(out["streams"], key=lambda s: out["weights"][str(s["stream_id"])])
+    topc = rsv["streams"][str(top["stream_id"])]
+    lines += [
+        "",
+        f"The heaviest stream (stream {top['stream_id']}, "
+        f"{topc['honest']['weight_share']:.2%} of the pool) is paid "
+        f"${topc['honest']['payout_usd_per_day']:,.0f} a day and holds "
+        f"${topc['honest']['held_at_horizon_usd']:,.0f} at steady state — "
+        f"{topc['honest']['steady_state_months_of_payout']:.1f} months of its own payouts, "
+        "which is the honest operator's working capital, stated rather than implied.",
+        "",
+        f"Every stream in the table is **paid in full** when it is honest (the reserve "
+        f"only moves *when*, not *whether*), and **paid nothing** when a challenge lands "
+        f"inside the holdback: the attacker loses the {rsv['challenge_month']} months it "
+        f"accrued and the stream stops accruing afterwards. That is why the break-even "
+        f"detection latency is `2 x H` = "
+        f"{topc['honest']['breakeven_detection_months']} months, not `H` "
+        "(`f02/results/reserve.md` derives it as `I x (L - 2H)`).",
+        "",
+        "The bond and the reserve are the same money written two ways: a posted bond is "
+        "refundable while the attacker is undetected, a reserve is not. A FIP that wants "
+        "strength quotes the reserve; one that wants capital quotes the bond. Both must "
+        "state the six-month burden on honest operators.",
+    ]
     lines += [
         "",
         "## What this cannot know",

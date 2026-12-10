@@ -13,7 +13,7 @@ FIP-DRAFT.md   the FIP itself: objects, calls, parameters, refusals, migration, 
 ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
-f02/tests/     the invariant suite, owner-cap tests, the gate model and the reserve (81 tests)
+f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve and its payoff plan (93 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```
@@ -35,7 +35,7 @@ the service stream.
 No third-party dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s f02/tests -t .   # 81 tests
+python3 -m unittest discover -s f02/tests -t .   # 93 tests
 python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
 python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
 python3 -m f02.sim.sensitivity                   # break-even pool per parameter -> f02/results/sensitivity.md

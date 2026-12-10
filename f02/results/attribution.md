@@ -35,6 +35,24 @@ History seen from epoch 100,000: retention is only meaningful for clients whose 
 - settlements skipped: none
 - unbound rails (outside the market): 26 settlements, $1,040 — reported, never scored
 
+## What the reserve pays, and what a challenge costs
+
+`f02/indexer/payoff.py` puts the `Reserve` ledger in front of these weights: 6 months of a stream's payouts are held back, released in order, and forfeited whole when self-dealing is proven. At $100,000 a day of reward:
+
+| stream | payout $/day | holdback held at 18 months | caught in month 4 — forfeited | paid to the attacker |
+| --- | --- | --- | --- | --- |
+| 3 | $22,652.35 | $4,077,423 | $2,718,282 | $0 |
+| 4 | $11,328.60 | $2,039,147 | $1,359,432 | $0 |
+| 5 | $10,936.19 | $1,968,514 | $1,312,342 | $0 |
+| 6 | $44,335.70 | $7,980,426 | $5,320,284 | $0 |
+| 7 | $10,747.16 | $1,934,489 | $1,289,660 | $0 |
+
+The heaviest stream (stream 6, 44.34% of the pool) is paid $44,336 a day and holds $7,980,426 at steady state — 6.0 months of its own payouts, which is the honest operator's working capital, stated rather than implied.
+
+Every stream in the table is **paid in full** when it is honest (the reserve only moves *when*, not *whether*), and **paid nothing** when a challenge lands inside the holdback: the attacker loses the 4 months it accrued and the stream stops accruing afterwards. That is why the break-even detection latency is `2 x H` = 12 months, not `H` (`f02/results/reserve.md` derives it as `I x (L - 2H)`).
+
+The bond and the reserve are the same money written two ways: a posted bond is refundable while the attacker is undetected, a reserve is not. A FIP that wants strength quotes the reserve; one that wants capital quotes the bond. Both must state the six-month burden on honest operators.
+
 ## What this cannot know
 
 * **Prices.** USD assumes the settlement token is a 6-decimal stablecoin. Reading a

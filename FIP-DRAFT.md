@@ -326,7 +326,7 @@ The SWA must refuse (revert), not clip, these:
    whole reserve forfeits on a proven challenge. Its break-even detection latency is
    `2H` — the attacker loses `H` months of holdback and has been paid only `L - H`
    months, so a 6-month reserve absorbs a year of undetected operation, twice a
-   posted bond of the same face value (`f02/results/reserve.md`). The cost is
+   posted bond of the same face value (`f02/results/reserve.md`); `f02/indexer/payoff.py` turns the ledger into what a stream is actually paid, and `f02/results/attribution.md` shows the holdback and the forfeiture for every stream in the fixture at $100k/day of reward. The cost is
    working capital for the honest operator (6 months of receivables, 5% of revenue a
    month at a 10% cost of capital), and the FIP states it rather than discovering it.
 
