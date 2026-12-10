@@ -5,22 +5,24 @@ bond shapes in its bond and bond-cap tables, and both end on the same mechanism 
 `H` months of a stream's payouts and forfeit the whole holdback on proof — because
 it is the only bond shape whose strength does not depend on when a challenge lands.
 This run is its ledger, `f02/indexer/reserve.py`, over a stream that earns $10,500 a
-month (35% of a $1k/day stream) with $60 a month of fee burn to hold the score.
+month (35% of a $1k/day stream) and burns fee on forty counted clients — the
+client cap of `f02/sim/budget.py` at the $100/week ticket, which is $86 a month — to
+hold the score.
 
 | caught at month | paid out before the challenge | holdback forfeited | fee burn | net to the attacker |
 | --- | --- | --- | --- | --- |
-| 1 | $0 | $10,500 | $60 | $-10,560 |
-| 2 | $0 | $21,000 | $120 | $-21,120 |
-| 3 | $0 | $31,500 | $180 | $-31,680 |
-| 4 | $0 | $42,000 | $240 | $-42,240 |
-| 5 | $0 | $52,500 | $300 | $-52,800 |
-| 6 | $0 | $63,000 | $360 | $-63,360 |
-| 7 | $10,500 | $63,000 | $420 | $-52,920 |
-| 8 | $21,000 | $63,000 | $480 | $-42,480 |
-| 9 | $31,500 | $63,000 | $540 | $-32,040 |
-| 10 | $42,000 | $63,000 | $600 | $-21,600 |
-| 11 | $52,500 | $63,000 | $660 | $-11,160 |
-| 12 | $63,000 | $63,000 | $720 | $-720 |
+| 1 | $0 | $10,500 | $86 | $-10,586 |
+| 2 | $0 | $21,000 | $171 | $-21,171 |
+| 3 | $0 | $31,500 | $257 | $-31,757 |
+| 4 | $0 | $42,000 | $343 | $-42,343 |
+| 5 | $0 | $52,500 | $429 | $-52,929 |
+| 6 | $0 | $63,000 | $514 | $-63,514 |
+| 7 | $10,500 | $63,000 | $600 | $-53,100 |
+| 8 | $21,000 | $63,000 | $686 | $-42,686 |
+| 9 | $31,500 | $63,000 | $771 | $-32,271 |
+| 10 | $42,000 | $63,000 | $857 | $-21,857 |
+| 11 | $52,500 | $63,000 | $943 | $-11,443 |
+| 12 | $63,000 | $63,000 | $1,029 | $-1,029 |
 
 ## What the table says
 

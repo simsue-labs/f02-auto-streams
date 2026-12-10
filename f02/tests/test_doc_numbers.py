@@ -126,6 +126,39 @@ class TestTheGateAndTheBond(unittest.TestCase):
         self.assertIn("$100/week", (ROOT / "SPEC.md").read_text())
 
 
+class TestTheReserveBurn(unittest.TestCase):
+    """The reserve table's burn column is the model's, not a typed constant.
+
+    Forty counted clients have been quoted at three different prices across the RFP 4 and
+    RFP 5 documents ($60/month, $60/quarter, $360/quarter). This repository's own model
+    charges `client_cap` clients, each settling one weekly ticket, on the network fee; the
+    reserve run now derives the burn from that, and this test keeps the derived figure in
+    the document instead of letting a fourth reading in.
+    """
+
+    def setUp(self) -> None:
+        self.p = B.env_params("bootstrap")
+        self.monthly = (self.p.client_cap * self.p.ticket_volume_per_day
+                        * self.p.fee_rate * 30)
+        self.text = (ROOT / "f02" / "results" / "reserve.md").read_text()
+
+    def test_every_row_charges_the_model_s_monthly_burn(self) -> None:
+        for month in (1, 3, 6, 12):
+            cell = f"${self.monthly * month:,.0f}"
+            self.assertIn(f"| {cell} |", self.text, f"month {month}: {cell}")
+
+    def test_the_prose_states_the_same_monthly_figure(self) -> None:
+        self.assertIn(f"${self.monthly:.0f} a month", self.text)
+
+    def test_no_superseded_swarm_price_is_quoted(self) -> None:
+        for doc in DOCS + [ROOT / "f02" / "results" / "reserve.md"]:
+            if not doc.exists():
+                continue
+            body = doc.read_text()
+            self.assertNotIn("$60 a month", body, doc.name)
+            self.assertNotIn("$60 a quarter", body, doc.name)
+
+
 class TestTheNumbersAreNotTypedTwice(unittest.TestCase):
     def test_every_round_figure_in_attacks_md_is_one_the_model_produces(self) -> None:
         """Guard against a figure that no run produces.

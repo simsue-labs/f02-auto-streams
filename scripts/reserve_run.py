@@ -13,10 +13,18 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from f02.indexer.reserve import DAYS_PER_MONTH, EPOCHS_PER_DAY, Reserve  # noqa: E402
+from f02.sim import budget  # noqa: E402
 
 MONTH_EPOCHS = DAYS_PER_MONTH * EPOCHS_PER_DAY
 INCOME_MONTHLY_USD = 10_500.0      # 35% of a $1k/day stream, from the sibling RFP 4 repo's bond table
-BURN_MONTHLY_USD = 60.0            # 40 minimum-ticket keys, from the sibling RFP 4 repo's bond table
+
+# The attacker's spend to hold a full set of counted clients is not a typed number: it is
+# what this repository's own model charges at the client cap — `client_cap` clients each
+# settling one weekly ticket, on the network fee. Deriving it here is the point: the same
+# forty keys have been quoted as $60 a month, $60 a quarter and $360 a quarter across the
+# RFP 4/5 documents, and the reserve table must not add a fourth reading.
+_PARAMS = budget.env_params("bootstrap")
+BURN_MONTHLY_USD = _PARAMS.client_cap * _PARAMS.ticket_volume_per_day * _PARAMS.fee_rate * DAYS_PER_MONTH
 
 HEADER = """# The rolling reserve, month by month
 
@@ -25,7 +33,9 @@ bond shapes in its bond and bond-cap tables, and both end on the same mechanism 
 `H` months of a stream's payouts and forfeit the whole holdback on proof — because
 it is the only bond shape whose strength does not depend on when a challenge lands.
 This run is its ledger, `f02/indexer/reserve.py`, over a stream that earns $10,500 a
-month (35% of a $1k/day stream) with $60 a month of fee burn to hold the score.
+month (35% of a $1k/day stream) and burns fee on forty counted clients — the
+client cap of `f02/sim/budget.py` at the $100/week ticket, which is $86 a month — to
+hold the score.
 
 """
 
