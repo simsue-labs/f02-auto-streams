@@ -45,6 +45,16 @@ where part of the volume is free:
 | mature | volume | 100% | **$0** | $43.2 | **+$40.4** |
 | mature | fees | 100% | $213 | $43.2 | −$2.8 |
 
+Two models sit behind this section and they answer different questions.
+`f02/results/optimal.md` scans *metrics* at a fixed attacker flow — it is what the
+table above reports. `f02/results/adversary_budget.md` prices the *attack* at the
+ticket and bond the design actually specifies. Where they disagree, the budget is
+the one to quote: a mature market's honest fee base ($320/day) makes both a
+fee-burn attack and a hit-and-run composite attack a loss — **−$172.9/day** and
+**−$370.6/day** against $43.2 of revenue — and a patient composite attacker still
+loses **−$62.3/day**. The bootstrap numbers in this section ($13.8/day under fee
+burn, +$5.6 under the composite) are the budget's.
+
 That row is the argument for counting **fees, not gross volume**: as soon as any
 rail can settle without paying the network fee, a volume metric hands the pool
 to whoever finds that rail, at zero marginal cost.
@@ -130,14 +140,21 @@ stream starts at weight 0 with a 7-day timelock, and it must then earn weight
 from clients. Each cycle costs a bond, a burn and seven days of zero revenue. In
 the dynamic simulation the cartel that files/handovers pays the registration
 burn and never recovers it (`profit −$5.6k` over 180 days in the mature case).
+Priced per attack rather than per simulation (`results/adversary_budget.md` §1),
+four cycles of evict-and-resell cost **$126.3/day** and earn nothing — a loss of
+**−$126.3/day**: the bond is
+`B_min` (30 days of the cap's payout), the tenure bonus goes to the victim, and a
+bought slot starts at weight 0.
 
 ## 6. Flash manipulation
 
 Scores are 90-day EMAs of daily flows; a single large payment moves the EMA by
 `α ≈ 1/90` and decays. Increases are rate-limited to 0.3% of the reward per
 crank and delayed 7 days with a 2-day objection window. The largest weight a
-one-day spike can buy is therefore `0.3%` and it takes at least two cranks to
-reach the 40% cap, by which time the EMA has fallen.
+one-day spike can buy is therefore `0.3%` — at 100x the honest base that is
+**$22/day** of fee for a weight worth **$0.3/day**, a loss of **−$21.9/day** — and
+it takes at least two cranks to reach the 40% cap, by which time the EMA has
+fallen (`f02/results/adversary_budget.md` §1).
 
 ## 7. What the design does not fix
 

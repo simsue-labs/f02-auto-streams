@@ -40,7 +40,7 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 ## Claims a reviewer can falsify in a minute
 
-1. `python3 -m unittest discover -s f02/tests -t .` — 145 tests, all pass.
+1. `python3 -m unittest discover -s f02/tests -t .` — 156 tests, all pass.
    `python3 -m f02.indexer.demo` regenerates `f02/results/attribution.md`.
 2. Break an invariant: change `MAX_STREAMS` to 9 in `mechanism.py` and watch
    `test_table_never_exceeds_eight` fail.
