@@ -149,6 +149,7 @@ S_i = sqrt(F_i) · sqrt(min(C_i, C_CAP)) · (1 + R_i)
 | `C_i` | EMA of distinct paying client keys above `MIN_TICKET` ($100/month) | each counted client must move real money every month; splitting a wash flow into keys pays only up to `C_CAP = 40` |
 | `R_i` | share of clients still paying after 90 days | cannot be bought at all; it must survive 90 days of fees |
 | `C_CAP` | client-count cap | stops a Sybil swarm from owning the score with minimum tickets |
+| `OWNER_CAP` | 40% of `P_open` per owner, across all its streams | stops one owner from multiplying the per-stream cap by registering more streams (`results/split.md`) |
 
 `sqrt(F)` is the analogue of Bittensor's `(1 − MinerBurned)` adjustment: it
 cannot be bypassed by changing where the reward goes, and it makes the marginal
@@ -177,6 +178,8 @@ Every `ALLOC_PERIOD` (7 days) the SWA runs one crank:
 
 ```
 for each open stream:  target_i = normalise(S_i, P_open, cap_i)
+for each owner:        if Σ_{i in owner} target_i > OWNER_CAP:  scale that owner's
+                       targets down and redistribute the surplus to other owners
 for each open stream:  if target_i < w_i:  write now                 (down)
                        else:                queue write(now + T_lock) (up)
 ```
@@ -187,6 +190,14 @@ for each open stream:  if target_i < w_i:  write now                 (down)
 * **Up waits `T_lock` (7 days) and can be objected to for `T_obj` (2 days).**
 * **Rate limit:** one increase per stream per crank, at most
   `RATE_MAX = 0.3% of the block reward` (10% of the initial envelope).
+* **The cap binds the owner, not the record.** A per-stream cap alone is a cap
+  on a data record; with five open slots one owner may register five streams.
+  `results/split.md` measures it: with the per-stream cap only, one owner's
+  share of the envelope goes 40% → 73% → 86% → 94% as it holds one to four
+  streams; with `OWNER_CAP = 40%` it stays at 40% and the extra streams only
+  add cost (`k × $55/day` plus `k × $500` burn), so one stream is the best
+  response. This is the same lesson as the client cap in the sibling RFP: a cap
+  that does not bind the economic actor is a suggestion.
 * **Apply-time clamp:** when a queued write lands, it is clipped to
   `P_open − Σ other weights`. A write that was valid when queued can become too
   large when another write lands first; the clamp makes the envelope true for
@@ -202,7 +213,7 @@ in §2–§4:
 (1) Σ_{i in open} w_i(e) ≤ P_open
 (2) P_open + w1(e) + w2(e) + BURN_FLOOR ≤ 1
 (3) |Stream records| ≤ 8      (active + exiting + queued registrations)
-(4) w_i(e) ≤ CAP_i = 40% of P_open
+(4) w_i(e) ≤ CAP_i = 40% of P_open, and Σ_{i in one owner} w_i(e) ≤ OWNER_CAP = 40% of P_open
 (5) no increase is active before queued_epoch + T_lock
 (6) no incumbent is evicted before MIN_LIFETIME
 ```
@@ -336,10 +347,12 @@ outside f02 — the same shape as the service stream.
 * **Bond valuation.** `B_min` uses a trailing payout estimate; a violent change
   in the FIL price makes the bond stale. A per-epoch re-quote (bond top-up or
   eviction eligibility) is left as an open parameter.
-* **Cartel of five.** Five slots and a 40% cap mean a coordinated set of three
-  streams can hold 100% of the envelope. That is inherent to a five-slot market
-  and is the reason `P_open` starts small; a larger market needs more slots,
-  which needs an f02 change beyond this RFP.
+* **Cartel of five.** The owner cap stops one owner from taking the envelope
+  with several streams, but it cannot stop five distinct owners that coordinate:
+  they can still hold 100% of the envelope. That is inherent to a five-slot
+  market and is the reason `P_open` starts small; a larger market needs more
+  slots and a cartel test that looks across owners, which needs an f02 change
+  beyond this RFP.
 * **The 8-slot cap is the real limit.** This design makes the cap survivable,
   not irrelevant.
 
@@ -348,7 +361,8 @@ outside f02 — the same shape as the service stream.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s f02/tests -t .     # invariants, 18 tests
+python3 -m unittest discover -s f02/tests -t .     # invariants + owner cap, 23 tests
 python3 -m f02.sim.run                             # dynamic scenarios
 python3 -m f02.sim.optimal                         # cheapest path to the cap
+python3 -m f02.sim.split                           # one owner, several streams
 ```

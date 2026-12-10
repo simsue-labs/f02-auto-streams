@@ -84,6 +84,7 @@ class Write:
 class Config:
     pool: int = SCALE * 3 // 100          # open-stream envelope, 3% of reward
     cap_frac: int = 4                     # one stream <= pool * 4/10
+    owner_cap_frac: int = 4               # one owner's streams together <= pool * 4/10
     min_lifetime: int = 30 * DAY          # epochs
     timelock: int = 7 * DAY               # epochs every SWA write waits
     challenge_window: int = 2 * DAY       # objections close this long after queueing
@@ -109,6 +110,51 @@ class StreamTable:
     @property
     def cap(self) -> int:
         return (self.cfg.pool * self.cfg.cap_frac) // 10
+
+    @property
+    def owner_cap(self) -> int:
+        return (self.cfg.pool * self.cfg.owner_cap_frac) // 10
+
+    def _owner(self, slot: int) -> str:
+        s = self.streams.get(slot)
+        return s.owner if s is not None else ""
+
+    def allocate(self, scores: dict[int, int]) -> dict[int, int]:
+        """Target weights honouring both the per-stream and the per-owner cap.
+
+        A per-stream cap bounds a record, not an economic actor: with five open
+        slots one owner can register five streams and take the whole open pool.
+        The owner cap is what makes the bound bind the actor (results/split.md).
+        """
+        live = {s: v for s, v in scores.items() if s in OPEN_SLOTS}
+        if self.cfg.dust_gate:
+            live = {s: v for s, v in live.items() if v >= self.cfg.dust_gate}
+        targets = normalise(live, self.cfg.pool, self.cap)
+        if self.cfg.owner_cap_frac <= 0 or not targets:
+            return targets
+        ocap = self.owner_cap
+        for _ in range(8):
+            owners: dict[str, int] = {}
+            for slot, w in targets.items():
+                o = self._owner(slot)
+                owners[o] = owners.get(o, 0) + w
+            over = {o: t for o, t in owners.items() if t > ocap}
+            if not over:
+                break
+            surplus = 0
+            for o, total in over.items():
+                for slot in [x for x in targets if self._owner(x) == o]:
+                    new = targets[slot] * ocap // total
+                    surplus += targets[slot] - new
+                    targets[slot] = new
+            rest = [x for x in targets if self._owner(x) not in over and targets[x] > 0]
+            rest_total = sum(targets[x] for x in rest)
+            if surplus <= 0 or rest_total <= 0:
+                break
+            for x in rest:
+                add = surplus * targets[x] // rest_total
+                targets[x] = min(self.cap, targets[x] + add)
+        return targets
 
     def open_weights(self) -> dict[int, int]:
         return {s.slot: s.weight for s in self.streams.values()
@@ -321,11 +367,7 @@ class StreamTable:
         `crawl=True` moves the table toward the target by at most the rate
         limit per crank instead of jumping.
         """
-        live = {s: v for s, v in scores.items() if s in OPEN_SLOTS}
-        if self.cfg.dust_gate:
-            live = {s: v for s, v in live.items()
-                    if v >= self.cfg.dust_gate}
-        targets = normalise(live, self.cfg.pool, self.cap)
+        targets = self.allocate(scores)
         for slot in OPEN_SLOTS:
             s = self.streams.get(slot)
             if s is None or s.status != Status.ACTIVE:

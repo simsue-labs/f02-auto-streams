@@ -11,7 +11,7 @@ cap**, because the cap is the most an attacker can win.
 | attack | what it does | cost basis | where it is stopped |
 | --- | --- | --- | --- |
 | wash trading | pays itself through Filecoin Pay to accumulate volume | the network fee on the round trip | per-stream cap, `sqrt(F)`, pool gate |
-| Sybil streams | registers many streams / many client keys | bond per slot, `MIN_TICKET` per client, `C_CAP` | 5 slots, bond, client floor |
+| Sybil streams | registers many streams / many client keys | bond per slot, `MIN_TICKET` per client, `C_CAP` | 5 slots, `OWNER_CAP`, bond, client floor |
 | cartel | several writers pay each other's clients | fees on every leg, retention window | `CAP_i`, `C_CAP`, retention |
 | scorer collusion | two scorers agree on a false vector | nothing — scoring is deterministic | no discretion to sell |
 | slot griefing | evicts productive streams to resell | handover price + bond + idle clock | handover price, `MIN_LIFETIME` |
@@ -59,6 +59,14 @@ base) is not. `P_open` must therefore step up only as verified fees grow —
 * **Slots.** Five market slots, one bond each (`B_min` ≥ 30 days of the declared
   weight's payout). A Sybil set of `k` streams locks `k·B_min` for at most
   `k/5` of the market, and streams at weight 0 for 30 days become evictable.
+* **One owner, many streams.** The per-stream cap is a cap on a record. With
+  the per-stream cap alone, one owner holding one to four streams takes
+  **40% → 73% → 86% → 94%** of the envelope (`results/split.md`), because
+  nothing caps the owner. `OWNER_CAP = 40%` holds it at 40% while the cost
+  keeps rising (`k × $55/day` to reach each stream's cap plus `k × $500` burn),
+  so a second stream is pure waste. Five *distinct* owners that collude can
+  still take the envelope; that needs a cross-owner cartel test, which is
+  outside the f02 surface this RFP may change.
 * **Client keys.** Under a clients-only metric the attack is *cheaper*, not more
   expensive: **$13.5/day** for the 40 keys that reach the cap in the bootstrap
   case, because a minimum-ticket client only has to exist. That is why the
