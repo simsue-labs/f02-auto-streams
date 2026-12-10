@@ -146,7 +146,7 @@ S_i = sqrt(F_i) · sqrt(min(C_i, C_CAP)) · (1 + R_i)
 | term | meaning | why it is costly to fake |
 | --- | --- | --- |
 | `F_i` | EMA of network fees paid by attributed clients (USD/day) | a wash payment burns the fee and gets nothing back; `sqrt` makes the marginal dollar buy less |
-| `C_i` | EMA of distinct paying client keys above `MIN_TICKET` ($100/month) | each counted client must move real money every month; splitting a wash flow into keys pays only up to `C_CAP = 40` |
+| `C_i` | EMA of distinct paying client keys above `MIN_TICKET` ($100/week) | each counted client must move real money every week; splitting a wash flow into keys pays only up to `C_CAP = 40` |
 | `R_i` | share of clients still paying after 90 days | cannot be bought at all; it must survive 90 days of fees |
 | `C_CAP` | client-count cap | stops a Sybil swarm from owning the score with minimum tickets |
 | `OWNER_CAP` | 40% of `P_open` per owner, across all its streams | stops one owner from multiplying the per-stream cap by registering more streams (`results/split.md`) |
@@ -271,7 +271,7 @@ discretionary to sell. Collusion between stream writers is the cartel case in
 | `MIN_LIFETIME` | 30 days | no day-trading of slots |
 | `T_lock` | 7 days | same order as the SWA's existing timelock |
 | `T_obj` | 2 days | objection window inside the timelock |
-| `MIN_TICKET` | $100/month per counted client | Sybil floor |
+| `MIN_TICKET` | $100/week per counted client | dust floor — it does **not** price breadth; `C_CAP` and the gate do (`f02/results/adversary_budget.md` §2.2) |
 | `C_CAP` | 40 clients | Sybil ceiling |
 | `IDLE_EVICT` | 30 days at weight 0 | dead streams free their slot |
 | `EXIT_COOLDOWN` | 7 days | no exit-reenter churn |
@@ -384,8 +384,9 @@ outside f02 — the same shape as the service stream.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s f02/tests -t .     # invariants + owner cap, 24 tests
+python3 -m unittest discover -s f02/tests -t .     # the whole suite, 134 tests
 python3 -m f02.sim.run                             # dynamic scenarios
 python3 -m f02.sim.optimal                         # cheapest path to the cap
+python3 -m f02.sim.budget                          # all six attacks, one parameter set
 python3 -m f02.sim.split                           # one owner, several streams
 ```

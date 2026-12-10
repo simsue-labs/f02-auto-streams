@@ -15,6 +15,7 @@ Written so a reviewer can check the claim instead of trusting the prose.
 | Migration: how existing FIP-approved streams coexist | `SPEC.md` §7 | Phase 1 streams pinned; the open pool is carved from burn, not from `w1`/`w2`; legacy streams convert when their term ends |
 | Attribution: an event an observer can recompute a share from | `f02/indexer/`, `f02/results/attribution.md`; `SPEC.md` §3.1 | implemented: decodes `RailCreated`/`RailSettled`/`RailTerminated`, rebuilds F/C/retention, emits `Attributed(streamId, payer, operator, volumeUsd, feeUsd, epoch)`; identical output under shuffled, paged, duplicated delivery; reorg rolled back, not double counted; 30 tests |
 | Mechanism design, spec for SWA and f02 changes, attack analysis, comparison with Bittensor dTAO/Taoflow, simulation | `SPEC.md` §7.1; `ATTACKS.md`; `BITTAENSOR.md`; `f02/sim` | all present; the Bittensor section documents the June 2026 revert, which the RFP text predates |
+| An **explicit adversary budget** — what each attack costs, under which parameter | `f02/sim/budget.py`; `results/adversary_budget.md`; `test_budget.py` | six attacks priced from one `Params` object (wash, breadth, sybil streams, cartel, griefing, flash), with the retention and ticket-period dimensions exposed; CI regenerates the table and diffs it, and three mutants (unbounded breadth, free retention, daily ticket) must be caught |
 
 ## What is *not* done yet (the grant's work)
 
@@ -39,7 +40,7 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 ## Claims a reviewer can falsify in a minute
 
-1. `python3 -m unittest discover -s f02/tests -t .` — 100 tests, all pass.
+1. `python3 -m unittest discover -s f02/tests -t .` — 134 tests, all pass.
    `python3 -m f02.indexer.demo` regenerates `f02/results/attribution.md`.
 2. Break an invariant: change `MAX_STREAMS` to 9 in `mechanism.py` and watch
    `test_table_never_exceeds_eight` fail.

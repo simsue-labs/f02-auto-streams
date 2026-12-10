@@ -240,7 +240,7 @@ metric raises the small-base cost to $55/day.
 | `P_open` | 1% → 5% ceiling | fraction of reward | market envelope | gate (§7), timelocked |
 | `CAP_i` | 40% of `P_open` | fraction of `P_open` | one stream's maximum (a record bound, not an attacker bound — §7, `results/gate.md`) | FIP |
 | `OWNER_CAP` | 40% of `P_open` | fraction of `P_open` | one owner's streams together | FIP |
-| `MIN_TICKET` | 100, prices breadth only — see §11 | USD per week per client | breadth floor | FIP |
+| `MIN_TICKET` | 100, prices dust, not breadth — see §11 | USD per week per client | dust floor | FIP |
 | `C_CAP` | 40 | clients | Sybil ceiling on the client term | FIP |
 | `W` | 90 | days | scoring window | FIP |
 | `RETENTION` | 90 | days | age before a client can be retained | FIP |
@@ -337,7 +337,10 @@ The SWA must refuse (revert), not clip, these:
    and the FIP states it rather than discovering it.
 
    **The answer this FIP adopts:** `MIN_TICKET` stays modest and is documented as
-   the price of breadth only, and the gate is a quote with an expiry rather than a
+   the price of *dust*, not of breadth — the budget run shows a $5/day flow carrying
+   the full 40 counted keys on a weekly ticket, and a patient attacker reaching the
+   cap for $8.7/day against $26.7 under fee burn
+   (`f02/results/adversary_budget.md` §2) — and the gate is a quote with an expiry rather than a
    number — `k` is floored to the measured break-even ratio and re-quoted every
    quarter, because a gate fixed on the day it was measured stops being a gate
    (`f02/results/gate.md`; the same rule is written as `GATE_K` in RFP 4's SPEC §7.4).

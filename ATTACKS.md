@@ -1,9 +1,16 @@
 # Attack analysis
 
+**The numbers in this file are generated, not typed.** `python3 -m f02.sim.budget`
+prints one table pricing all six attacks below from a single parameter set, and
+`f02/results/adversary_budget.md` is that table with its assumptions. Where a
+figure here disagrees with that file, the file is right — it is the one CI
+regenerates and diffs.
+
 Every number below comes from `f02/sim` and is reproducible with the two commands
 in the README. Units are USD/day; the pool is 3% of the block reward
 ($108/day in the model), the network fee is 50 bps, the per-stream cap is 40% of
-the pool, and the minimum counted ticket is $100/month.
+the pool, and the minimum counted ticket is $100/week — the unit the SPEC
+states and `f02/results/adversary_budget.md` §2.2 prices.
 
 The comparison is not "which metric is honest" but **what it costs to reach the
 cap**, because the cap is the most an attacker can win.
@@ -42,10 +49,26 @@ That row is the argument for counting **fees, not gross volume**: as soon as any
 rail can settle without paying the network fee, a volume metric hands the pool
 to whoever finds that rail, at zero marginal cost.
 
-**Composite metric.** With `sqrt(F)·sqrt(C)·(1+R)` the same attacker needs
-**$55/day** (40 minimum-ticket clients plus the fee base) to reach the cap:
-**−$0.55/day** — break-even at worst, and negative once the registration burn is
-amortised. In the mature environment it needs $431/day against $43 of revenue.
+**Composite metric.** With `sqrt(F)·sqrt(C)·(1+R)` a hit-and-run attacker
+(retention 0, no 90-day history) needs **$34.8/day** to reach the cap:
+**+$5.6/day** — still profitable in the bootstrap market, so the composite buys
+delay rather than immunity. The earlier figure here ($55/day, break-even)
+charged the 40 tickets as an upkeep *on top of* the fee burn while also counting
+the same tickets as fee score; with the ticket priced once, breadth is cheaper
+than that, and the honest statement is the one in
+`f02/results/adversary_budget.md` §2.1:
+
+| attacker | cost to cap | profit/day |
+| --- | --- | --- |
+| fee burn, retention irrelevant | $26.7 | +$13.8 |
+| composite, retention 0 (new keys) | $34.8 | +$5.6 |
+| composite, retention 1 (90 days of tickets kept paying) | **$8.7** | **+$31.7** |
+
+That last row is the one a reviewer should take seriously: **patience is
+buyable**, and once it is bought the composite is *cheaper* than fee burn. In
+the mature market the same patient attacker pays $102.8/day for $43.2 of
+revenue, so the metric still binds where honest demand exists — but the design
+must not lean on it.
 
 **The real defense is the gate, not the metric.** Cost to cap is
 `≈ CAP/(1−CAP) × F_honest`, so an attack pays exactly when

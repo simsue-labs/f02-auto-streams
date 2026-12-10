@@ -59,6 +59,30 @@ MUTANTS = {
         "caught",
         "one owner's streams together can exceed the 40% pool cap",
     ),
+    "breadth-unbounded": (
+        "f02/sim/budget.py",
+        "    return max(1, min(p.client_cap, int(math.floor(fees / p.ticket_fee_per_day))))",
+        "    return max(1, int(math.floor(fees / p.ticket_fee_per_day)))  # mutant",
+        "f02.tests.test_budget",
+        "caught",
+        "a funded attacker buys unlimited counted clients, so C_CAP stops binding",
+    ),
+    "retention-is-free": (
+        "f02/sim/budget.py",
+        "                * (1.0 + max(0.0, min(1.0, retention))))",
+        "                * 2.0)  # mutant: retention never moves the score",
+        "f02.tests.test_budget",
+        "caught",
+        "a patient wash attacker would cost the same as a brand-new one",
+    ),
+    "ticket-priced-per-day": (
+        "f02/sim/budget.py",
+        "        return self.ticket_usd / self.ticket_period_days",
+        "        return self.ticket_usd  # mutant: the period is ignored",
+        "f02.tests.test_budget",
+        "caught",
+        "a ticket meant for a week becomes a daily one and breadth costs 7x more",
+    ),
 }
 
 
