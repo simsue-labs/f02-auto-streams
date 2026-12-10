@@ -361,3 +361,36 @@ class Demo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Ticket(unittest.TestCase):
+    """The arithmetic §11 of the FIP quotes, pinned so it cannot drift."""
+
+    def test_break_even_ticket_scales_with_the_cap_value(self):
+        from f02.indexer.ticket import breakeven_ticket, cap_value_per_day
+        self.assertAlmostEqual(cap_value_per_day(100_000), 1_200.0)
+        self.assertAlmostEqual(breakeven_ticket(100_000), 42_000.0, places=-2)
+        self.assertGreater(breakeven_ticket(200_000), breakeven_ticket(100_000))
+
+    def test_at_break_even_the_attack_earns_nothing(self):
+        from f02.indexer.ticket import attack_roi, breakeven_ticket
+        roi = attack_roi(100_000, 1_000, breakeven_ticket(100_000))
+        self.assertAlmostEqual(roi["profit_usd_per_day"], 0.0, places=1)
+        self.assertAlmostEqual(roi["share_of_pool"], 0.4, places=2)
+
+    def test_a_minimum_ticket_attack_is_profitable_which_is_the_point(self):
+        from f02.indexer.ticket import attack_roi
+        roi = attack_roi(100_000, 1_000, 100.0)
+        self.assertGreater(roi["profit_usd_per_day"], 10)
+        self.assertLess(roi["share_of_pool"], 0.4)
+
+    def test_the_gate_bounds_p_open_by_honest_demand(self):
+        from f02.indexer.ticket import gate_max_p_open
+        self.assertAlmostEqual(gate_max_p_open(1_000, 100_000), 0.0166666, places=5)
+        self.assertAlmostEqual(gate_max_p_open(600, 100_000), 0.01, places=6)
+
+    def test_the_bond_is_proportional_to_the_weight_it_buys(self):
+        from f02.indexer.ticket import bond_for_weight
+        self.assertAlmostEqual(bond_for_weight(100_000, 0.4), 36_000.0, places=-1)
+        self.assertAlmostEqual(bond_for_weight(100_000, 0.2) * 2,
+                               bond_for_weight(100_000, 0.4), places=-1)

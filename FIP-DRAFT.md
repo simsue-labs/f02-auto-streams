@@ -223,7 +223,7 @@ metric raises the small-base cost to $55/day.
 | `P_open` | 1% → 5% ceiling | fraction of reward | market envelope | gate (§7), timelocked |
 | `CAP_i` | 40% of `P_open` | fraction of `P_open` | one stream's maximum | FIP |
 | `OWNER_CAP` | 40% of `P_open` | fraction of `P_open` | one owner's streams together | FIP |
-| `MIN_TICKET` | **provisional** — see §11 | USD per `PERIOD` per client | Sybil floor | FIP |
+| `MIN_TICKET` | 100, prices breadth only — see §11 | USD per week per client | breadth floor | FIP |
 | `C_CAP` | 40 | clients | Sybil ceiling on the client term | FIP |
 | `W` | 90 | days | scoring window | FIP |
 | `RETENTION` | 90 | days | age before a client can be retained | FIP |
@@ -285,15 +285,32 @@ The SWA must refuse (revert), not clip, these:
 
 ## 11. Open questions (stated, not hidden)
 
-1. **`MIN_TICKET` is not priced to what the cap earns.** `f02/results/attribution.md`
-   shows 40 keys paying exactly the provisional $100/week taking the whole
-   per-stream cap for about $3/day of network fee; pricing the cap at the reward it
-   captures implies a ticket two to three orders of magnitude higher at a
-   $50k–$200k/day reward. Until this is answered, either the ticket must be indexed
-   to `P_open × reward`, or the client term must require history as well as breadth
-   (the composite's `(1+R)` is not enough on its own), or `P_open` must start far
-   below 1%. **This is the largest open parameter in the design and the reason the
-   bootstrap ceiling is 5%, not 3%.**
+1. **The ticket prices breadth, not the cap — and that is now measured.**
+   `f02/results/attribution.md` shows 40 keys at the $100/week ticket taking the
+   whole per-stream cap for about $3/day of fee. `f02/indexer/ticket.py` puts the
+   numbers on the three levers:
+
+   | reward $/day | cap earns $/day | ticket that makes the cap cost what it earns | gate's max `P_open` at $1k/day honest fees | bond to hold the cap |
+   | --- | --- | --- | --- | --- |
+   | 50,000 | 600 | $21,000/week | 3.33% | $18,000 / 30 days |
+   | 100,000 | 1,200 | $42,000/week | 1.67% | $36,000 / 30 days |
+   | 200,000 | 2,400 | $84,000/week | 0.83% | $72,000 / 30 days |
+
+   A ticket of $21k–84k a week is a bond, not a ticket, and no honest data
+   provider would pay it: pricing the *admission of a client* to the value of a
+   *share of the reward* would empty the market it protects. The composite is
+   also concave in fees, so a floor under the attacker's spend removes the
+   near-free attack but not its profit at the margin ($187/day at a $100k reward
+   and $1k of honest fees, before the bond).
+
+   **The answer this FIP adopts:** `MIN_TICKET` stays modest and is documented as
+   the price of breadth only. The Sybil defence is the `P_open` gate (§7) — which
+   holds the envelope at 1.7% of a $100k/day reward when honest fees are $1k/day,
+   not 3% — plus the bond (§4), which is proportional to the weight captured and
+   therefore does not exclude small honest operators. The cap itself should be
+   read as `min(40%, a bound that tracks F_honest)`; a FIP that changes the
+   ticket instead of the cap will not close the attack.
+
 2. **Attribution cost.** `F_i`/`C_i` are cheap off-chain and expensive on-chain. The
    design keeps scoring off the value path (proposers pay gas, a wrong proposal
    loses gas, not funds), but nobody has priced a proposer market.

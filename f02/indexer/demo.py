@@ -21,8 +21,8 @@ from __future__ import annotations
 import json
 import pathlib
 
-from .attrib import (Params, attribute_logs, attributed_logs, cap_earns_per_day,
-                     min_ticket_to_price_the_cap, owner_shares, weights)
+from .attrib import Params, attribute_logs, attributed_logs, owner_shares, weights
+from .ticket import report as ticket_report
 from .events import Attributed, decode_log
 from .fixtures import PAYMENTS, default_chain
 from .railmap import RailRegistry
@@ -174,28 +174,45 @@ def render(out: dict) -> str:
     ]
     lines += [
         "",
-        "## The ticket, not the client cap, is what prices the cap",
+        "## What the ticket can and cannot do",
         "",
         "Stream 6 in the fixture is 40 keys paying exactly the minimum ticket; it takes the",
         "whole per-stream cap (40% of the envelope) for " +
-        f"${out['streams'][3]['fee_usd'] / 90:,.2f} a day of network fee. That is the shape of the attack,",
-        "so the question is what the ticket would have to be for the cap to cost what it earns.",
-        "With the cap worth `0.4 x P_open x reward` a day, holding it for the retention window",
-        "needs `CLIENT_CAP` clients paying `fee_rate` of the ticket each period:",
+        f"${out['streams'][3]['fee_usd'] / 90:,.2f} a day of network fee. The obvious answer is a",
+        "bigger ticket. `f02/indexer/ticket.py` works out what that would buy, and it is less",
+        "than it looks: the composite is concave in fees, so a floor under the attacker's",
+        "spend removes the near-free version of the attack, not the profit at the margin.",
         "",
-        "| reward $/day | cap earns $/day | ticket needed (weekly, 0.5%, 40 keys) |",
-        "| --- | --- | --- |",
+        "| reward $/day | cap earns $/day | break-even ticket (weekly, 0.5%, 40 keys) | "
+        "gate's max `P_open` at $1,000/day honest fees | bond to hold the cap |",
+        "| --- | --- | --- | --- | --- |",
     ]
-    for reward in (50_000, 100_000, 200_000):
-        lines.append(f"| {reward:,} | {cap_earns_per_day(reward):,.0f} | "
-                     f"${min_ticket_to_price_the_cap(reward):,.0f} |")
+    from .ticket import report as _tr
+    ticket = _tr()
+    for row in ticket["rows"]:
+        lines.append(f"| {row['reward_usd_per_day']:,} | {row['cap_value_usd_per_day']:,.0f} | "
+                     f"${row['breakeven_ticket_usd']:,.0f}/week | {row['gate_max_p_open']:.2%} | "
+                     f"${row['bond_for_cap_usd']:,.0f} for 30 days |")
     lines += [
         "",
-        f"The RFP's ${out['params']['min_ticket_usd']:g} ticket is two to three orders of magnitude below that.",
-        "Either the ticket is indexed to the cap's value, or the client-count term stops being",
-        "dominant (`CLIENT_CAP` much larger, or `sqrt(C)` replaced by something that needs",
-        "breadth *and* history), or `P_open` starts far below 3%. The mechanism cannot run on a",
-        "fixed dollar ticket if the reward moves against the dollar — that is the honest gap.",
+        f"At today's ${out['params']['min_ticket_usd']:g} ticket the near-free attack earns about "
+        f"${ticket['rows'][1]['roi_at_100_usd']['profit_usd_per_day']:,.0f} a day at a $100k/day reward "
+        "and $1k/day of honest fees; at the break-even ticket the same attack earns nothing and",
+        "still holds the cap. Three levers, and only one of them is a ticket:",
+        "",
+        "* **`MIN_TICKET`** prices *breadth* (the `sqrt(C)` term). Priced to the cap it is",
+        "  $21k–84k a week, which no honest data provider would pay: that ticket is a bond, not",
+        "  a ticket, and it would empty the market it is meant to protect.",
+        "* **the `P_open` gate** bounds what the market pays at all: with $1k/day of honest fees",
+        "  the gate holds `P_open` at 1.67% of a $100k/day reward, not 3%. This is the",
+        "  load-bearing defence, and it is quarterly, not per-stream.",
+        "* **the bond** is proportional to the weight captured ($36k locked for 30 days to hold",
+        "  the cap at those numbers), which prices the arbitrage as capital rather than as fees",
+        "  and does not fall out of reach of small honest operators.",
+        "",
+        "The honest conclusion for the FIP: keep `MIN_TICKET` modest and say it prices breadth",
+        "only; do not present it as the Sybil defence. The defence is the gate plus the bond,",
+        "and the cap should be read as `min(40%, something that tracks F_honest)`.",
         "",
     ]
     return "\n".join(lines)

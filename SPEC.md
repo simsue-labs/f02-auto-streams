@@ -362,14 +362,16 @@ outside f02 — the same shape as the service stream.
   market and is the reason `P_open` starts small; a larger market needs more
   slots and a cartel test that looks across owners, which needs an f02 change
   beyond this RFP.
-* **The minimum ticket is not priced to the cap.** `MIN_TICKET = 100 USD` is a
-  fixed dollar number; the cap it competes for is a fraction of a token-denominated
-  reward. In the attribution run, 40 keys paying exactly the ticket take the whole
-  per-stream cap for roughly $3/day of network fee, and making the cap cost what it
-  earns implies a ticket two to three orders of magnitude higher (table in
-  `f02/results/attribution.md`). A FIP must either index the ticket to the cap's
-  value, or make the client term require history as well as breadth, or start
-  `P_open` far lower than 3%. This is the largest open parameter in the design.
+* **The minimum ticket prices breadth, not the cap.** In the attribution run, 40
+  keys paying exactly $100/week take the whole per-stream cap for about $3/day of
+  fee. A ticket priced to the cap's value would be $21k–84k a week
+  (`f02/indexer/ticket.py`), which is a bond, not a ticket, and would exclude the
+  honest long tail. The defence is therefore the `P_open` gate (§6.3, which holds
+  the envelope at 1.7% of a $100k/day reward when honest fees are $1k/day) plus
+  the bond (§2.1, $36k locked for 30 days to hold the cap at those numbers), not
+  the ticket; the cap should be read as `min(40%, something that tracks
+  F_honest)`. Stated here because a reviewer will ask why the ticket does not
+  close the attack, and the honest answer is that it cannot.
 * **The 8-slot cap is the real limit.** This design makes the cap survivable,
   not irrelevant.
 

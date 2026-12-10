@@ -47,22 +47,33 @@ History seen from epoch 100,000: retention is only meaningful for clients whose 
   only thing that makes that expensive (below).
 
 
-## The ticket, not the client cap, is what prices the cap
+## What the ticket can and cannot do
 
 Stream 6 in the fixture is 40 keys paying exactly the minimum ticket; it takes the
-whole per-stream cap (40% of the envelope) for $2.83 a day of network fee. That is the shape of the attack,
-so the question is what the ticket would have to be for the cap to cost what it earns.
-With the cap worth `0.4 x P_open x reward` a day, holding it for the retention window
-needs `CLIENT_CAP` clients paying `fee_rate` of the ticket each period:
+whole per-stream cap (40% of the envelope) for $2.83 a day of network fee. The obvious answer is a
+bigger ticket. `f02/indexer/ticket.py` works out what that would buy, and it is less
+than it looks: the composite is concave in fees, so a floor under the attacker's
+spend removes the near-free version of the attack, not the profit at the margin.
 
-| reward $/day | cap earns $/day | ticket needed (weekly, 0.5%, 40 keys) |
-| --- | --- | --- |
-| 50,000 | 600 | $21,000 |
-| 100,000 | 1,200 | $42,000 |
-| 200,000 | 2,400 | $84,000 |
+| reward $/day | cap earns $/day | break-even ticket (weekly, 0.5%, 40 keys) | gate's max `P_open` at $1,000/day honest fees | bond to hold the cap |
+| --- | --- | --- | --- | --- |
+| 50,000 | 600 | $21,000/week | 3.33% | $18,000 for 30 days |
+| 100,000 | 1,200 | $42,000/week | 1.67% | $36,000 for 30 days |
+| 200,000 | 2,400 | $84,000/week | 0.83% | $72,000 for 30 days |
 
-The RFP's $100 ticket is two to three orders of magnitude below that.
-Either the ticket is indexed to the cap's value, or the client-count term stops being
-dominant (`CLIENT_CAP` much larger, or `sqrt(C)` replaced by something that needs
-breadth *and* history), or `P_open` starts far below 3%. The mechanism cannot run on a
-fixed dollar ticket if the reward moves against the dollar — that is the honest gap.
+At today's $100 ticket the near-free attack earns about $187 a day at a $100k/day reward and $1k/day of honest fees; at the break-even ticket the same attack earns nothing and
+still holds the cap. Three levers, and only one of them is a ticket:
+
+* **`MIN_TICKET`** prices *breadth* (the `sqrt(C)` term). Priced to the cap it is
+  $21k–84k a week, which no honest data provider would pay: that ticket is a bond, not
+  a ticket, and it would empty the market it is meant to protect.
+* **the `P_open` gate** bounds what the market pays at all: with $1k/day of honest fees
+  the gate holds `P_open` at 1.67% of a $100k/day reward, not 3%. This is the
+  load-bearing defence, and it is quarterly, not per-stream.
+* **the bond** is proportional to the weight captured ($36k locked for 30 days to hold
+  the cap at those numbers), which prices the arbitrage as capital rather than as fees
+  and does not fall out of reach of small honest operators.
+
+The honest conclusion for the FIP: keep `MIN_TICKET` modest and say it prices breadth
+only; do not present it as the Sybil defence. The defence is the gate plus the bond,
+and the cap should be read as `min(40%, something that tracks F_honest)`.
