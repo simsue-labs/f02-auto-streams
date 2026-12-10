@@ -74,6 +74,7 @@ class Params:
     exit_cooldown_days: int = 7
     ema_half_life_days: float = 90.0
     tenure_bonus_days: int = 90
+    bond_days: int = 30                        # B_min = bond_days of the cap's payout
     horizon_days: int = base.DAYS
 
     # A client becomes counted by settling the ticket once per period, so the
@@ -90,12 +91,38 @@ class Params:
     def margin_per_volume(self) -> float:
         return self.fee_rate
 
+    @property
+    def bond_min(self) -> float:
+        """`B_min` from SPEC §2.1: `bond_days` of the cap's payout, not a round number."""
+        return self.bond_days * self.cap * self.pool
 
-ENVS = ("bootstrap", "mature")
+    def with_bond_min(self) -> "Params":
+        return replace(self, bond=self.bond_min)
+
+
+# The model's own two environments, and the FIP's reference scale. Only the
+# size of the reward, the bond and the honest market change with the scale; the
+# fee rate, caps, ticket, rate limit and clocks are the same numbers everywhere,
+# which is the point of quoting them once.
+REFERENCE_REWARD_PER_DAY = 100_000.0            # the FIP's worked example
+
+
+def env_params(env: str) -> Params:
+    if env == "reference":
+        return Params(pool=REFERENCE_REWARD_PER_DAY * 3 // 100).with_bond_min()
+    return Params().with_bond_min()
+
+
+ENVS = ("bootstrap", "mature", "reference")
 
 
 def honest(env: str, p: Params | None = None) -> dict:
     """The honest market: volume, fees, clients and retention per day."""
+    if env == "reference":
+        fees = 1_000.0                          # FIP §11: $1k/day at $100k/day reward
+        p = p or env_params(env)
+        return {"volume": fees / p.fee_rate, "fees": fees,
+                "clients": 200.0, "retention": 0.4}
     people = base._env(env)["honest"]
     volume = sum(x.volume_per_day for x in people)
     clients = sum(x.clients for x in people)
@@ -170,6 +197,28 @@ def cost_to_share(metric: str, env: str, target: float, p: Params,
 
 def revenue(weight: float, p: Params) -> float:
     return weight * p.pool
+
+
+def gate_max_pool(env: str, p: Params) -> float:
+    """The largest envelope an honest fee base can support: `F_honest/(1-CAP)`."""
+    return honest(env, p)["fees"] / (1.0 - p.cap)
+
+
+def gate_row(env: str, p: Params) -> dict:
+    """The same attack at `P_open = gate max`, where it must break even.
+
+    This is the design's central number, so it is checked rather than quoted:
+    with the envelope at exactly `F_honest/(1-CAP)` the fee spend that buys the
+    cap equals the cap's revenue, and the attacker is left with the burn.
+    """
+    g = gate_max_pool(env, p)
+    q = replace(p, pool=g).with_bond_min()
+    cost = cost_to_share("fees", env, q.cap, q, retention=0.0)
+    rev = revenue(q.cap, q)
+    return {"env": env, "gate_max_pool": g, "pool_as_modelled": p.pool,
+            "cost_per_day": cost, "revenue_per_day": rev,
+            "profit_per_day": rev - cost - q.burn / q.horizon_days,
+            "headroom": p.pool / g - 1.0}
 
 
 # --------------------------------------------------------------------------- #
@@ -348,26 +397,34 @@ def _money(x: float | None) -> str:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    p = Params()
-    rows = {env: budget(env, p) for env in ENVS}
-    ticket = [r for env in ENVS for r in ticket_sensitivity(env, p)]
-    patient = [r for env in ENVS for m in ("fees", "composite")
-               for r in wash_by_retention(m, env, p)]
+    rows = {env: budget(env, env_params(env)) for env in ENVS}
+    gates = [gate_row(env, env_params(env)) for env in ENVS]
+    ticket = [r for env in ENVS[:2] for r in ticket_sensitivity(env, Params())]
+    patient = [r for env in ENVS[:2] for m in ("fees", "composite")
+               for r in wash_by_retention(m, env, Params())]
     (OUT / "adversary_budget.json").write_text(
-        json.dumps({"params": p.__dict__, "budget": rows, "ticket": ticket,
+        json.dumps({"params": {e: env_params(e).__dict__ for e in ENVS},
+                    "budget": rows, "gate": gates, "ticket": ticket,
                     "retention": patient}, indent=2))
 
+    p = Params()
     lines = ["# The adversary budget", "",
              "Every number `ATTACKS.md` argues is generated here, from one parameter "
-             "set (`f02/sim/budget.py`, `Params`). The pool is "
-             f"${p.pool:.0f}/day, the fee rate {p.fee_rate:.1%}, the per-stream and "
-             f"per-owner cap {p.cap:.0%}, {p.slots} market records, a "
-             f"${p.bond:,.0f} bond and ${p.burn:,.0f} burn per registration, a "
-             f"${p.ticket_usd:.0f}/{p.ticket_period_days:.0f}-day ticket, and the "
-             f"horizon is {p.horizon_days} days.", "",
-             "## 1. What each attack costs, and what it can win", "",
-             "| attack | what it buys | cost (USD/day) | revenue ceiling (USD/day) | profit (USD/day) | where it is stopped |",
-             "| --- | --- | --- | --- | --- | --- |"]
+             "set (`f02/sim/budget.py`, `Params`). Fee rate, caps, ticket, rate limit "
+             "and clocks are the same numbers in every scale; only the reward, the "
+             "bond (which is derived: 30 days of the cap's payout) and the honest "
+             "market change. The model's own pool is 3% of a "
+             f"${p.pool * 100 / 3:,.0f}/day reward (${p.pool:.0f}/day); the FIP's "
+             "reference scale is a $100k/day reward with $1k/day of honest fees.", "",
+             "| scale | pool (USD/day) | bond `B_min` (USD) | honest fees (USD/day) | pool at the gate's maximum |",
+             "| --- | --- | --- | --- | --- |"]
+    for env in ENVS:
+        q = env_params(env)
+        lines.append(f"| {env} | {q.pool:,.0f} | {q.bond:,.0f} | "
+                     f"{honest(env, q)['fees']:,.0f} | {gate_max_pool(env, q):,.0f} |")
+    lines += ["", "## 1. What each attack costs, and what it can win", "",
+              "| attack | what it buys | cost (USD/day) | revenue ceiling (USD/day) | profit (USD/day) | where it is stopped |",
+              "| --- | --- | --- | --- | --- | --- |"]
     for env in ENVS:
         for r in rows[env]:
             lines.append(
@@ -375,8 +432,19 @@ def main() -> int:
                 f"{_money(r['cost_per_day'])} | {r['revenue_per_day']:.1f} | "
                 f"{_money(r['profit_per_day'])} | {r['stopped_by']} |")
 
-    lines += ["", "## 2. The two knobs that move the answer", "",
-              "### 2.1 Retention: what patience costs", "",
+    lines += ["", "## 2. The gate, checked rather than quoted", "",
+              "`SPEC.md` §6.3 and FIP §11 say an attack pays exactly when "
+              "`P_open > F_honest/(1-CAP)`. Put the envelope at that maximum and the "
+              "attacker's spend to reach the cap equals the cap's revenue — the "
+              "margin is the registration burn and nothing else:", "",
+              "| scale | pool as modelled | pool at the gate's max | fee spend to the cap | cap revenue | profit/day |",
+              "| --- | --- | --- | --- | --- | --- |"]
+    for g in gates:
+        lines.append(f"| {g['env']} | {g['pool_as_modelled']:,.0f} | "
+                     f"{g['gate_max_pool']:,.1f} | {_money(g['cost_per_day'])} | "
+                     f"{_money(g['revenue_per_day'])} | {_money(g['profit_per_day'])} |")
+
+    lines += ["", "### 2.1 Retention: what patience costs", "",
               "Retention is the only term a wash flow cannot buy on the day it "
               "starts, and it can be bought with time — 90 days of continuous "
               "tickets. The composite metric therefore prices a hit-and-run attacker "
@@ -405,9 +473,12 @@ def main() -> int:
     lines += ["", "## 3. What the budget says", "",
               "1. **The gate is the only thing that decides whether an attack pays.** "
               "Every metric's cost to reach the cap is a multiple of the honest fee "
-              "base, so `P_open > F_honest/(1-CAP)` is profitable whatever the metric: "
-              "the pool has to step up only as verified fees grow (`SPEC.md` §6.3). "
-              "Bootstrap pays (+$13.8/day under fee burn); mature does not (−$172.9).",
+              "base, so `P_open > F_honest/(1-CAP)` is profitable whatever the metric "
+              "(§2: at the maximum the profit is the burn). Bootstrap pays "
+              "(+$13.8/day under fee burn); mature does not (−$172.9); the reference "
+              "scale at the 3% envelope pays too (+$530.6/day), which is why the FIP "
+              "quotes the envelope at `F_honest` — $1,000 at $1k/day of fees, not 3% of "
+              "a $100k/day reward.",
               "2. **The composite buys delay, not immunity.** For a hit-and-run attacker "
               "it raises the cost of the cap from $26.7 to $34.8/day; for one that "
               "keeps 40 keys paying for 90 days (retention 1) it is *cheaper* than fee "
@@ -426,9 +497,10 @@ def main() -> int:
               "two owners).",
               "5. **Griefing and flash are not priced by the metric at all.** Griefing is "
               "negative-sum because the victim is compensated and the slot starts at "
-              "weight 0 (−$208.6/day over four cycles); a one-day spike buys one "
-              "rate-limit step (0.3% of the pool) for $22/day of fee, and the spike "
-              "has decayed by the time enough steps have landed to reach the cap.", "",
+              "weight 0 (−$126.3/day over four cycles, with the bond derived as "
+              "`B_min`); a one-day spike buys one rate-limit step (0.3% of the pool) "
+              "for $22/day of fee, and the spike has decayed by the time enough steps "
+              "have landed to reach the cap.", "",
               "## 4. Reproduce", "",
               "```",
               "python3 -m f02.sim.budget          # rewrites this file and the json",

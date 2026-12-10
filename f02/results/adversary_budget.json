@@ -1,24 +1,71 @@
 {
   "params": {
-    "pool": 108.0,
-    "fee_rate": 0.005,
-    "cap": 0.4,
-    "owner_cap": 0.4,
-    "slots": 5,
-    "bond": 5000.0,
-    "burn": 500.0,
-    "ticket_usd": 100.0,
-    "ticket_period_days": 7.0,
-    "client_cap": 40,
-    "rate_max": 0.003,
-    "cranks_per_day": 1,
-    "timelock_days": 7,
-    "objection_days": 2,
-    "min_lifetime_days": 30,
-    "exit_cooldown_days": 7,
-    "ema_half_life_days": 90.0,
-    "tenure_bonus_days": 90,
-    "horizon_days": 180
+    "bootstrap": {
+      "pool": 108.0,
+      "fee_rate": 0.005,
+      "cap": 0.4,
+      "owner_cap": 0.4,
+      "slots": 5,
+      "bond": 1296.0,
+      "burn": 500.0,
+      "ticket_usd": 100.0,
+      "ticket_period_days": 7.0,
+      "client_cap": 40,
+      "rate_max": 0.003,
+      "cranks_per_day": 1,
+      "timelock_days": 7,
+      "objection_days": 2,
+      "min_lifetime_days": 30,
+      "exit_cooldown_days": 7,
+      "ema_half_life_days": 90.0,
+      "tenure_bonus_days": 90,
+      "bond_days": 30,
+      "horizon_days": 180
+    },
+    "mature": {
+      "pool": 108.0,
+      "fee_rate": 0.005,
+      "cap": 0.4,
+      "owner_cap": 0.4,
+      "slots": 5,
+      "bond": 1296.0,
+      "burn": 500.0,
+      "ticket_usd": 100.0,
+      "ticket_period_days": 7.0,
+      "client_cap": 40,
+      "rate_max": 0.003,
+      "cranks_per_day": 1,
+      "timelock_days": 7,
+      "objection_days": 2,
+      "min_lifetime_days": 30,
+      "exit_cooldown_days": 7,
+      "ema_half_life_days": 90.0,
+      "tenure_bonus_days": 90,
+      "bond_days": 30,
+      "horizon_days": 180
+    },
+    "reference": {
+      "pool": 3000.0,
+      "fee_rate": 0.005,
+      "cap": 0.4,
+      "owner_cap": 0.4,
+      "slots": 5,
+      "bond": 36000.0,
+      "burn": 500.0,
+      "ticket_usd": 100.0,
+      "ticket_period_days": 7.0,
+      "client_cap": 40,
+      "rate_max": 0.003,
+      "cranks_per_day": 1,
+      "timelock_days": 7,
+      "objection_days": 2,
+      "min_lifetime_days": 30,
+      "exit_cooldown_days": 7,
+      "ema_half_life_days": 90.0,
+      "tenure_bonus_days": 90,
+      "bond_days": 30,
+      "horizon_days": 180
+    }
   },
   "budget": {
     "bootstrap": [
@@ -57,7 +104,7 @@
         "revenue_per_day": 43.2,
         "profit_per_day": 11.919803446017777,
         "stopped_by": "OWNER_CAP, bond per record, registration burn",
-        "locked_usd": 25000.0
+        "locked_usd": 6480.0
       },
       {
         "attack": "cartel (2 owners)",
@@ -81,11 +128,11 @@
         "attack": "slot griefing (4 cycles / 180d)",
         "env": "bootstrap",
         "buys": "nothing: the victim is paid, the slot starts at zero",
-        "cost_per_day": 208.62222222222223,
+        "cost_per_day": 126.31111111111112,
         "revenue_per_day": 0.0,
-        "profit_per_day": -208.62222222222223,
+        "profit_per_day": -126.31111111111112,
         "stopped_by": "handover price + tenure, MIN_LIFETIME, idle clock",
-        "per_cycle_usd": 9388.0,
+        "per_cycle_usd": 5684.0,
         "cycle_days": 44
       },
       {
@@ -138,7 +185,7 @@
         "revenue_per_day": 43.2,
         "profit_per_day": -109.81932747226803,
         "stopped_by": "OWNER_CAP, bond per record, registration burn",
-        "locked_usd": 25000.0
+        "locked_usd": 6480.0
       },
       {
         "attack": "cartel (2 owners)",
@@ -162,11 +209,11 @@
         "attack": "slot griefing (4 cycles / 180d)",
         "env": "mature",
         "buys": "nothing: the victim is paid, the slot starts at zero",
-        "cost_per_day": 208.62222222222223,
+        "cost_per_day": 126.31111111111112,
         "revenue_per_day": 0.0,
-        "profit_per_day": -208.62222222222223,
+        "profit_per_day": -126.31111111111112,
         "stopped_by": "handover price + tenure, MIN_LIFETIME, idle clock",
-        "per_cycle_usd": 9388.0,
+        "per_cycle_usd": 5684.0,
         "cycle_days": 44
       },
       {
@@ -182,8 +229,118 @@
         "days_to_cap": 141.0,
         "share_when_cap_reachable": 0.20571815179788233
       }
+    ],
+    "reference": [
+      {
+        "attack": "wash trading (fees)",
+        "env": "reference",
+        "buys": "40% of the pool for one record",
+        "cost_per_day": 666.6666668024845,
+        "revenue_per_day": 1200.0,
+        "profit_per_day": 530.5555554197376,
+        "stopped_by": "pool gate, per-stream cap"
+      },
+      {
+        "attack": "wash trading (composite)",
+        "env": "reference",
+        "buys": "40% of the pool for one record",
+        "cost_per_day": 871.1111113370862,
+        "revenue_per_day": 1200.0,
+        "profit_per_day": 326.11111088513604,
+        "stopped_by": "pool gate, per-stream cap, sqrt(fees)"
+      },
+      {
+        "attack": "sybil clients (clients metric)",
+        "env": "reference",
+        "buys": "40% of the pool with minimum-ticket keys",
+        "cost_per_day": null,
+        "revenue_per_day": 1200.0,
+        "profit_per_day": null,
+        "stopped_by": "C_CAP, sqrt(fees) in the composite, pool gate"
+      },
+      {
+        "attack": "sybil streams (one owner, 5 records)",
+        "env": "reference",
+        "buys": "40% of the pool, then no more",
+        "cost_per_day": 448.67149866169916,
+        "revenue_per_day": 1200.0,
+        "profit_per_day": 751.3285013383008,
+        "stopped_by": "OWNER_CAP, bond per record, registration burn",
+        "locked_usd": 180000.0
+      },
+      {
+        "attack": "cartel (2 owners)",
+        "env": "reference",
+        "buys": "80% of the pool across 2 records",
+        "cost_per_day": 4000.0000008149073,
+        "revenue_per_day": 2400.0,
+        "profit_per_day": -1605.555556370463,
+        "stopped_by": "the fee bill for the share it takes; the gate"
+      },
+      {
+        "attack": "cartel (3 owners)",
+        "env": "reference",
+        "buys": "98% of the pool across 3 records",
+        "cost_per_day": 49000.00000088767,
+        "revenue_per_day": 2940.0,
+        "profit_per_day": -46068.333334221,
+        "stopped_by": "the fee bill for the share it takes; the gate"
+      },
+      {
+        "attack": "slot griefing (4 cycles / 180d)",
+        "env": "reference",
+        "buys": "nothing: the victim is paid, the slot starts at zero",
+        "cost_per_day": 3211.1111111111113,
+        "revenue_per_day": 0.0,
+        "profit_per_day": -3211.1111111111113,
+        "stopped_by": "handover price + tenure, MIN_LIFETIME, idle clock",
+        "per_cycle_usd": 144500.0,
+        "cycle_days": 44
+      },
+      {
+        "attack": "flash payment (100x honest base, one day)",
+        "env": "reference",
+        "buys": "0.3% of the pool per day at most",
+        "cost_per_day": 555.5555555555555,
+        "revenue_per_day": 9.0,
+        "profit_per_day": -546.5555555555555,
+        "stopped_by": "90-day EMA, rate limit, timelock + objection",
+        "day0_share": 0.4341348125808928,
+        "cranks_to_cap": 134,
+        "days_to_cap": 141.0,
+        "share_when_cap_reachable": 0.20571815179788233
+      }
     ]
   },
+  "gate": [
+    {
+      "env": "bootstrap",
+      "gate_max_pool": 66.66666666666667,
+      "pool_as_modelled": 108.0,
+      "cost_per_day": 26.666667508834507,
+      "revenue_per_day": 26.66666666666667,
+      "profit_per_day": -2.7777786199456136,
+      "headroom": 0.6199999999999999
+    },
+    {
+      "env": "mature",
+      "gate_max_pool": 533.3333333333334,
+      "pool_as_modelled": 108.0,
+      "cost_per_day": 213.33333370421315,
+      "revenue_per_day": 213.33333333333337,
+      "profit_per_day": -2.7777781486575526,
+      "headroom": -0.7975
+    },
+    {
+      "env": "reference",
+      "gate_max_pool": 1666.6666666666667,
+      "pool_as_modelled": 3000.0,
+      "cost_per_day": 666.6666668024845,
+      "revenue_per_day": 666.6666666666667,
+      "profit_per_day": -2.7777779135955774,
+      "headroom": 0.7999999999999998
+    }
+  ],
   "ticket": [
     {
       "env": "bootstrap",

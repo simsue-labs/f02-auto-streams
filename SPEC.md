@@ -368,7 +368,9 @@ outside f02 — the same shape as the service stream.
   (`f02/indexer/ticket.py`), which is a bond, not a ticket, and would exclude the
   honest long tail. The defence is therefore the `P_open` gate (§6.3, which holds
   the envelope at `F_honest` — 1.0% of a $100k/day reward when honest fees are
-  $1k/day, not 1.67% and not 3%) plus the bond (§2.1, $36k locked for 30 days to
+  $1k/day, not 1.67% and not 3%) plus the bond (§2.1; $36k locked for 30 days at the
+  FIP's reference scale, derived as 30 days of the cap's payout in
+  `f02/results/adversary_budget.md`) to
   hold the cap at those numbers), not the ticket. **The cap cannot carry any of
   it**: the unprofitable cap is `1 - F_honest/P_open` and every smaller cap is
   profitable, so `min(40%, something that tracks F_honest)` lowers the attacker's
@@ -384,7 +386,7 @@ outside f02 — the same shape as the service stream.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s f02/tests -t .     # the whole suite, 134 tests
+python3 -m unittest discover -s f02/tests -t .     # the whole suite, 140 tests
 python3 -m f02.sim.run                             # dynamic scenarios
 python3 -m f02.sim.optimal                         # cheapest path to the cap
 python3 -m f02.sim.budget                          # all six attacks, one parameter set

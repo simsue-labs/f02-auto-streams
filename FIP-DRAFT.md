@@ -310,7 +310,7 @@ The SWA must refuse (revert), not clip, these:
    | reward $/day | cap earns $/day | ticket that makes the cap cost what it earns | gate's max `P_open` at $1k/day honest fees | bond to hold the cap |
    | --- | --- | --- | --- | --- |
    | 50,000 | 600 | $21,000/week | 3.33% | $18,000 / 30 days |
-   | 100,000 | 1,200 | $42,000/week | 1.67% | $36,000 / 30 days |
+   | 100,000 | 1,200 | $42,000/week | 1.67% | $36,000 / 30 days (`adversary_budget.md` §1: 30 days of the cap's payout) |
    | 200,000 | 2,400 | $84,000/week | 0.83% | $72,000 / 30 days |
 
    A ticket of $21k–84k a week is a bond, not a ticket, and no honest data

@@ -76,6 +76,14 @@ MUTANTS = {
         "caught",
         "a patient wash attacker would cost the same as a brand-new one",
     ),
+    "gate-ignores-the-caps-share": (
+        "f02/sim/budget.py",
+        'return honest(env, p)["fees"] / (1.0 - p.cap)',
+        'return honest(env, p)["fees"]  # mutant: the cap share is ignored',
+        "f02.tests.test_budget",
+        "caught",
+        "the gate would admit an envelope the honest fees cannot support",
+    ),
     "ticket-priced-per-day": (
         "f02/sim/budget.py",
         "        return self.ticket_usd / self.ticket_period_days",

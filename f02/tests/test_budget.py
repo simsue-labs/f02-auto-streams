@@ -273,3 +273,54 @@ class TestTheGeneratedTableIsCurrent(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestTheScalesAreTheSameMechanism(unittest.TestCase):
+    """The FIP's $100k/day example is this model at a larger reward, not a story."""
+
+    def test_the_bond_is_derived_from_the_cap_it_bounds(self) -> None:
+        for env in B.ENVS:
+            p = B.env_params(env)
+            self.assertAlmostEqual(p.bond, p.bond_days * p.cap * p.pool, places=6)
+
+    def test_the_reference_scale_is_the_fips_example(self) -> None:
+        p = B.env_params("reference")
+        self.assertEqual(p.pool, 3_000.0)          # 3% of a $100k/day reward
+        self.assertEqual(p.bond, 36_000.0)         # the FIP's $36k bond
+        self.assertAlmostEqual(B.honest("reference", p)["fees"], 1_000.0)
+
+    def test_only_the_reward_bond_and_market_change_with_the_scale(self) -> None:
+        base = B.Params()
+        for env in B.ENVS:
+            p = B.env_params(env)
+            for field in ("fee_rate", "cap", "owner_cap", "slots", "ticket_usd",
+                          "ticket_period_days", "client_cap", "rate_max",
+                          "timelock_days", "min_lifetime_days"):
+                self.assertEqual(getattr(p, field), getattr(base, field), field)
+
+
+class TestTheGateIsExact(unittest.TestCase):
+    """`P_open = F_honest/(1-CAP)` must leave the attacker with only the burn."""
+
+    def test_at_the_gate_max_the_cap_is_worth_exactly_its_cost(self) -> None:
+        for env in B.ENVS:
+            row = B.gate_row(env, B.env_params(env))
+            # the bisection stops at 1e-6 of spend, so equality holds to a
+            # ten-thousandth of a dollar of the real thing
+            self.assertAlmostEqual(row["cost_per_day"], row["revenue_per_day"],
+                                   places=5, msg=env)
+            self.assertAlmostEqual(row["profit_per_day"],
+                                   -B.Params().burn / B.Params().horizon_days,
+                                   places=5, msg=env)
+
+    def test_the_gate_max_is_the_fee_base_divided_by_the_safe_share(self) -> None:
+        p = B.Params()
+        self.assertAlmostEqual(B.gate_max_pool("bootstrap", p),
+                               40.0 / (1 - p.cap), places=9)
+
+    def test_modelled_pools_are_on_the_side_of_the_gate_their_fees_buy(self) -> None:
+        for env in B.ENVS:
+            p = B.env_params(env)
+            breached = p.pool > B.gate_max_pool(env, p)
+            profit = B.wash("fees", env, p)["profit_per_day"]
+            self.assertEqual(profit > 0, breached, env)

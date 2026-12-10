@@ -2,7 +2,7 @@
 
 **One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
 
-**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `134 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `140 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
 
 **Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
 
@@ -20,7 +20,7 @@ ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with 
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents,
                the adversary budget (one parameter set, every attack priced)
-f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit (134 tests)
+f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit (140 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```
