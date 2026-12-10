@@ -367,11 +367,15 @@ outside f02 — the same shape as the service stream.
   fee. A ticket priced to the cap's value would be $21k–84k a week
   (`f02/indexer/ticket.py`), which is a bond, not a ticket, and would exclude the
   honest long tail. The defence is therefore the `P_open` gate (§6.3, which holds
-  the envelope at 1.7% of a $100k/day reward when honest fees are $1k/day) plus
-  the bond (§2.1, $36k locked for 30 days to hold the cap at those numbers), not
-  the ticket; the cap should be read as `min(40%, something that tracks
-  F_honest)`. Stated here because a reviewer will ask why the ticket does not
-  close the attack, and the honest answer is that it cannot.
+  the envelope at `F_honest` — 1.0% of a $100k/day reward when honest fees are
+  $1k/day, not 1.67% and not 3%) plus the bond (§2.1, $36k locked for 30 days to
+  hold the cap at those numbers), not the ticket. **The cap cannot carry any of
+  it**: the unprofitable cap is `1 - F_honest/P_open` and every smaller cap is
+  profitable, so `min(40%, something that tracks F_honest)` lowers the attacker's
+  cost rather than raising it (`f02/results/gate.md` §2). `CAP_i` stays at 40% to
+  bound a record and `OWNER_CAP` to bound an owner's total; the attacker is
+  bounded by the gate alone. Stated here because a reviewer will ask why the
+  ticket does not close the attack, and the honest answer is that it cannot.
 * **The 8-slot cap is the real limit.** This design makes the cap survivable,
   not irrelevant.
 

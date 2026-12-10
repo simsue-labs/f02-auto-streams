@@ -205,9 +205,26 @@ CAP_i × P_open > cost_to_cap   ⇔   P_open > F_honest / (1 − CAP_i)
 ```
 
 **Rule.** `P_open` may step up only when verified fee revenue of the market
-streams over the trailing 90 days is at least `(1 − CAP_i) × P_open` over the same
-window. Bootstrap: `P_open = 1%`, steps of +0.5% per quarter while the gate passes,
-ceiling 5% until a later FIP raises it.
+streams over the trailing 90 days is at least `P_open` over the same window — that
+is, the envelope never exceeds the honest demand paying for it:
+
+```
+P_open <= F_honest                    # the gate, at the weight the attacker chooses
+P_open <= F_honest / (1 - CAP_i)      # the same rule for one stream fixed at the cap
+```
+
+The second line is the `1.67 x F` case §7 used to state alone; it is the *loosest*
+case, because an attacker picks the weight and a smaller weight pays first.
+`f02/results/gate.md` measures both: at `P_open = 1.67 F` a stream at the 40% cap
+breaks even, while a stream at a 10% cap earns $56/day on $111 of spend, and an
+owner that splits 40% across five streams pays $435 instead of $667 for the same
+revenue. So the binding rule is the first line, and it is also what the bootstrap
+already implements: with a $100k/day reward pool and $1,000/day of honest fees,
+`P <= F` is exactly `P_open <= 1%`.
+
+Bootstrap: `P_open = 1%`, steps of +0.5% per quarter **while `F_honest` covers the
+new envelope**, no fixed ceiling — the ceiling is `F_honest / reward`, re-measured
+each quarter rather than written as 5%.
 
 `f02/results/optimal.md` shows both sides: with a $40/day honest fee base and a
 $108/day pool a volume-metric attacker reaches the cap for $27/day and earns
@@ -221,7 +238,7 @@ metric raises the small-base cost to $55/day.
 | parameter | initial | unit | meaning | changeable by |
 | --- | --- | --- | --- | --- |
 | `P_open` | 1% → 5% ceiling | fraction of reward | market envelope | gate (§7), timelocked |
-| `CAP_i` | 40% of `P_open` | fraction of `P_open` | one stream's maximum | FIP |
+| `CAP_i` | 40% of `P_open` | fraction of `P_open` | one stream's maximum (a record bound, not an attacker bound — §7, `results/gate.md`) | FIP |
 | `OWNER_CAP` | 40% of `P_open` | fraction of `P_open` | one owner's streams together | FIP |
 | `MIN_TICKET` | 100, prices breadth only — see §11 | USD per week per client | breadth floor | FIP |
 | `C_CAP` | 40 | clients | Sybil ceiling on the client term | FIP |
@@ -305,11 +322,18 @@ The SWA must refuse (revert), not clip, these:
 
    **The answer this FIP adopts:** `MIN_TICKET` stays modest and is documented as
    the price of breadth only. The Sybil defence is the `P_open` gate (§7) — which
-   holds the envelope at 1.7% of a $100k/day reward when honest fees are $1k/day,
-   not 3% — plus the bond (§4), which is proportional to the weight captured and
-   therefore does not exclude small honest operators. The cap itself should be
-   read as `min(40%, a bound that tracks F_honest)`; a FIP that changes the
-   ticket instead of the cap will not close the attack.
+   holds the envelope at `F_honest` itself, 1.0% of a $100k/day reward when honest
+   fees are $1k/day, not 1.67% and not 3% — plus the bond (§4), which is
+   proportional to the weight captured and therefore does not exclude small honest
+   operators.
+
+   **A cap is not a defence, and `min(40%, a bound that tracks F_honest)` runs the
+   wrong way.** The unprofitable cap is `1 - F_honest/P_open`, and *every smaller
+   cap is profitable* (`f02/results/gate.md` §2): lowering the cap hands the
+   attacker a cheaper attack, not a dearer one. `CAP_i` stays at 40% to bound a
+   record and `OWNER_CAP` to bound an owner, and the attacker is bounded by the
+   gate alone. An earlier revision of this FIP said the cap could carry part of
+   the defence; the arithmetic says it cannot, and the correction is in §7.
 
 2. **Attribution cost.** `F_i`/`C_i` are cheap off-chain and expensive on-chain. The
    design keeps scoring off the value path (proposers pay gas, a wrong proposal
