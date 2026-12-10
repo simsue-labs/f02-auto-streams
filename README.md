@@ -77,7 +77,7 @@ no increase active before its timelock      (delay)
 no eviction before MIN_LIFETIME             (tenure)
 ```
 
-The randomised suite caught a real ordering bug during development: two queued
+The randomised suite (500 op sequences) caught a real ordering bug during development: two queued
 increases, each valid when queued, could exceed the envelope when they landed in
 a different order. The fix — clip at apply time, not only at request time — is
 in `mechanism.py` and covered by `test_random_sequences`.

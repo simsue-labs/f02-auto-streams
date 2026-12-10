@@ -5,7 +5,7 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 | RFP 5 asks for | Where | What it says |
 | --- | --- | --- |
-| Hard constraint: non-burn weights ≤ 1 at all times, including creation, removal, reweighting | `SPEC.md` §1, §4.1; `f02/sim/mechanism.py`; `test_invariants.py::WeightGuardrail`, `TableInvariants` | the envelope is a separate budget (`P_open`), so the header sum is true for any `w1`/`w2`; every mutation re-checks; the randomised suite runs 120 seeds × 160 ops |
+| Hard constraint: non-burn weights ≤ 1 at all times, including creation, removal, reweighting | `SPEC.md` §1, §4.1; `f02/sim/mechanism.py`; `test_invariants.py::WeightGuardrail`, `TableInvariants` | the envelope is a separate budget (`P_open`), so the header sum is true for any `w1`/`w2`; every mutation re-checks; the randomised suite runs 500 seeds × 160 ops in about two seconds |
 | f02 caps streams at 8; who gets a slot, how it is freed | `SPEC.md` §1, §2.2; `mechanism.py::occupied` | 5 market slots + 1 reserve; queued registrations count toward the cap; `MIN_LIFETIME` and `IDLE_EVICT` free a slot |
 | Every SWA write goes through the timelock and objection window | `SPEC.md` §4; `mechanism.py::_queue`, `challenge`, `_activate_due` | increases wait 7 days, decreases are immediate (safety-monotone), objections close 2 days after queueing |
 | Opening a stream: who, at what cost (lock/bond/burn), slot allocation under the cap, closing a dead stream | `SPEC.md` §2 | bond `B_min` = 30 days of the declared weight's payout; small fixed burn; handover price with a tenure bonus; idle streams become evictable |

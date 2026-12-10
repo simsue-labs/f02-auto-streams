@@ -156,7 +156,7 @@ class RandomisedInvariants(unittest.TestCase):
     """Random operation order: the guardrail must hold after every step."""
 
     def test_random_sequences(self):
-        for seed in range(120):
+        for seed in range(500):
             rng = random.Random(seed)
             t = StreamTable(small_cfg())
             for _ in range(160):
