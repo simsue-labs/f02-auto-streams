@@ -36,6 +36,7 @@ No third-party dependencies, Python 3.10+.
 python3 -m unittest discover -s f02/tests -t .   # 18 tests, all invariants
 python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
 python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
+python3 -m f02.sim.sensitivity                   # break-even pool per parameter -> f02/results/sensitivity.md
 ```
 
 ## Results (regenerate with the commands above)
@@ -48,6 +49,12 @@ cap pays:
 | bootstrap ($40/day) | $27/day (**+$13.8/day**) | $27 (**+$13.8**) | $13.5 (**+$26.9**) | $55 (**−$0.6/day**) |
 | mature ($320/day) | $213 (−$2.8) | $213 (−$2.8) | $53.5 (−$0.7) | $431 (−$2.8) |
 | bootstrap, free rail | **$0 (+$40.4)** | $27 (+$13.8) | — | — |
+
+A parameter sweep (`f02/results/sensitivity.md`) gives the break-even pool for the
+composite metric at the reference environment ($40/day honest fees): **$137/day**
+at 50 bps and a $100 ticket, $112 at 25 bps, $264 at 200 bps, $295 at a $500
+ticket, $197 if the per-stream cap is raised to 50%. Governance can read the
+number it needs off that table.
 
 Two findings worth the reader's time:
 
