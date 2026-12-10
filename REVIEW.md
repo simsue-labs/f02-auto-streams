@@ -18,10 +18,13 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 ## What is *not* done yet (the grant's work)
 
-* the attribution interface **is** implemented (`f02/indexer/`), but against a
-  synthetic chain: Calibration was reset, so the reference run reads ABI-exact
-  fixtures, not archived logs. A real run needs an archive endpoint and one
-  parameter file — the code path is the same;
+* the attribution interface **is** implemented (`f02/indexer/`), and it has been run
+  on logs the contract itself emitted: `f02/onchain/RealLogs.t.sol` runs the real
+  `FilecoinPayV1` in a Foundry test and `f02/indexer/real_logs.py` audits what it
+  wrote (`f02/results/real_logs.md`). What is still missing is an **archived chain
+  range** — Calibration was reset, so a production run needs an archive endpoint and
+  block bounds. The synthetic parts are the chain coordinates, which the indexer
+  treats as opaque keys;
 * the minimum ticket is not indexed to the cap's value. At the RFP's $100 a
   40-key Sybil swarm takes the per-stream cap for ~$3/day of fee; pricing the
   cap at what it earns implies a ticket two to three orders of magnitude higher
@@ -31,12 +34,12 @@ Written so a reviewer can check the claim instead of trusting the prose.
   is a parameter sweep, but neither is calibrated against real Filecoin Pay
   volume distribution — that calibration is M2;
 * no external review yet (M3);
-* the FIP draft is an outline inside `SPEC.md` §7, not a standalone document
-  (M3).
+* the FIP draft is a standalone document (`FIP-DRAFT.md`), but it has not been
+  submitted to the f02/FRC process — that handover is M3.
 
 ## Claims a reviewer can falsify in a minute
 
-1. `python3 -m unittest discover -s f02/tests -t .` — 54 tests, all pass.
+1. `python3 -m unittest discover -s f02/tests -t .` — 100 tests, all pass.
    `python3 -m f02.indexer.demo` regenerates `f02/results/attribution.md`.
 2. Break an invariant: change `MAX_STREAMS` to 9 in `mechanism.py` and watch
    `test_table_never_exceeds_eight` fail.
