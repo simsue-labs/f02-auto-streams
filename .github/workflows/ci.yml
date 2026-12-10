@@ -23,3 +23,5 @@ jobs:
           python3 -m f02.sim.sensitivity
       - name: results are committed
         run: git diff --exit-code f02/results
+      - name: every mutant must be caught
+        run: python3 scripts/mutation_check.py

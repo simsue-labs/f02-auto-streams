@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Mutation check for the f02 stream-table model.
+
+A suite that cannot fail proves nothing. Each mutant is one plausible bug in the
+guardrail code; the check applies it, runs the suite that must notice, and restores the
+source. A mutant declared `equivalent` is expected to survive and says why.
+
+This mirrors the criterion in the RFP 5 milestone 1 acceptance test: a reviewer can break
+an invariant in a fork and watch a test fail.
+
+Usage: python3 scripts/mutation_check.py [--verbose]
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+# name -> (file, old, new, unittest target, expectation, why)
+MUTANTS = {
+    "weights-may-exceed-one": (
+        "f02/sim/fixed.py",
+        "    if total > budget:\n        raise InvariantError(",
+        "    if False:  # mutant: the guardrail no longer rejects sum(w) > 1\n        raise InvariantError(",
+        "f02.tests.test_invariants",
+        "caught",
+        "the header guardrail stops rejecting an over-budget table",
+    ),
+    "increase-ignores-timelock": (
+        "f02/sim/mechanism.py",
+        "activate=self.epoch + self.cfg.timelock, **kw)",
+        "activate=self.epoch, **kw)  # mutant",
+        "f02.tests.test_invariants",
+        "caught",
+        "a weight increase takes effect immediately instead of after the timelock",
+    ),
+    "owner-cap-disabled": (
+        "f02/sim/mechanism.py",
+        "        if self.cfg.owner_cap_frac <= 0 or not targets:",
+        "        if True:  # mutant: the per-owner cap is never applied",
+        "f02.tests.test_owner_cap",
+        "caught",
+        "one owner's streams together can exceed the 40% pool cap",
+    ),
+}
+
+
+def run(test: str, verbose: bool = False) -> int:
+    cmd = [sys.executable, "-m", "unittest", test]
+    return subprocess.run(cmd, cwd=Path(__file__).resolve().parents[1],
+                          capture_output=not verbose, text=True).returncode
+
+
+def main() -> int:
+    verbose = "--verbose" in sys.argv
+    failures = 0
+    for name, (path, old, new, test, expectation, why) in MUTANTS.items():
+        p = Path(__file__).resolve().parents[1] / path
+        backup = p.with_suffix(p.suffix + ".bak")
+        src = p.read_text()
+        if old not in src:
+            print(f"SKIP      {name}: anchor not found in {path}")
+            failures += 1
+            continue
+        shutil.copyfile(p, backup)
+        try:
+            p.write_text(src.replace(old, new, 1))
+            status = run(test, verbose)
+        finally:
+            shutil.move(backup, p)
+        if status != 0 and expectation == "caught":
+            print(f"caught      {name}  ({test})")
+        elif status == 0 and expectation == "equivalent":
+            print(f"equivalent  {name}  — survives as expected: {why}")
+        elif status == 0:
+            print(f"SURVIVED    {name}  ({test}) — not covered")
+            failures += 1
+        else:
+            print(f"caught      {name}  (unexpected: declared equivalent)")
+    if failures:
+        print(f"{failures} mutant(s) not caught")
+        return 1
+    print("mutation check passed: every non-equivalent mutant caught")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

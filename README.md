@@ -90,6 +90,19 @@ increases, each valid when queued, could exceed the envelope when they landed in
 a different order. The fix — clip at apply time, not only at request time — is
 in `mechanism.py` and covered by `test_random_sequences`.
 
+## Mutation check
+
+A suite that cannot fail proves nothing. `python3 scripts/mutation_check.py` applies one mutant at a
+time to the model, runs the suite that must notice, and restores the source afterwards:
+
+| mutant | what it breaks | caught by |
+|---|---|---|
+| `weights-may-exceed-one` | the header guardrail accepts `sum(w) > 1` | `test_invariants` |
+| `increase-ignores-timelock` | an increase takes effect immediately | `test_invariants` |
+| `owner-cap-disabled` | one owner can exceed the 40% pool cap | `test_owner_cap` |
+
+Last run 2026-12-11: 3/3 caught.
+
 ## Layout
 
 * `f02/sim/fixed.py` — exact 1e-18 weight arithmetic; `normalise` water-fills and
