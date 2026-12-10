@@ -1,5 +1,11 @@
 # auto-streams — permissionless streams for f02, with the invariant proven
 
+**One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
+
+**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `93 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+
+**Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
+
 Response to **Filecoin Public Goods Funding, R&D RFP 5: Automatic New Streams
 in the SWA**.
 
