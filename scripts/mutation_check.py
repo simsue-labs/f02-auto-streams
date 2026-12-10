@@ -15,6 +15,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # name -> (file, old, new, unittest target, expectation, why)
@@ -95,6 +96,13 @@ def run(test: str, verbose: bool = False) -> int:
 def main() -> int:
     verbose = "--verbose" in sys.argv
     failures = 0
+    # A mutant that changes a generator will rewrite f02/results while the suite
+    # runs (the budget test regenerates the table on purpose). Snapshot the
+    # directory so a mutant cannot leave generated files behind as if they were
+    # the model's output -- silent pollution of exactly the kind this project
+    # publishes, so the harness restores it after every mutant.
+    results = Path(__file__).resolve().parents[1] / "f02" / "results"
+    snapshot = Path(tempfile.mkdtemp(prefix="f02-mutant-results-"))
     for name, (path, old, new, test, expectation, why) in MUTANTS.items():
         p = Path(__file__).resolve().parents[1] / path
         backup = p.with_suffix(p.suffix + ".bak")
@@ -104,11 +112,16 @@ def main() -> int:
             failures += 1
             continue
         shutil.copyfile(p, backup)
+        pristine = snapshot / "results"
+        if not pristine.exists():
+            shutil.copytree(results, pristine)
         try:
             p.write_text(src.replace(old, new, 1))
             status = run(test, verbose)
         finally:
             shutil.move(backup, p)
+            shutil.rmtree(results)
+            shutil.copytree(pristine, results)
         if status != 0 and expectation == "caught":
             print(f"caught      {name}  ({test})")
         elif status == 0 and expectation == "equivalent":

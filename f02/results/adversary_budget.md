@@ -8,7 +8,7 @@ Every number `ATTACKS.md` argues is generated here, from one parameter set (`f02
 | --- | --- | --- | --- | --- | --- |
 | wash trading (fees) — bootstrap | 40% of the pool for one record | 26.7 | 43.2 | 13.8 | pool gate, per-stream cap |
 | wash trading (composite) — bootstrap | 40% of the pool for one record | 34.8 | 43.2 | 5.6 | pool gate, per-stream cap, sqrt(fees) |
-| sybil clients (clients metric) — bootstrap | 40% of the pool with minimum-ticket keys | 13.5 | 43.2 | 26.9 | C_CAP, sqrt(fees) in the composite, pool gate |
+| sybil clients (clients metric) — bootstrap | 40% of the pool with minimum-ticket keys | 1.9 | 43.2 | 38.5 | C_CAP, sqrt(fees) in the composite, pool gate |
 | sybil streams (one owner, 5 records) — bootstrap | 40% of the pool, then no more | 31.3 | 43.2 | 11.9 | OWNER_CAP, bond per record, registration burn |
 | cartel (2 owners) — bootstrap | 80% of the pool across 2 records | 160.0 | 86.4 | -79.2 | the fee bill for the share it takes; the gate |
 | cartel (3 owners) — bootstrap | 98% of the pool across 3 records | 1960.0 | 105.8 | -1862.5 | the fee bill for the share it takes; the gate |
@@ -35,8 +35,8 @@ Retention is the only term a wash flow cannot buy on the day it starts, and it c
 | bootstrap | fees | R=0.4 (as honest) | 26.7 | 13.8 |
 | bootstrap | fees | R=1 (kept paying 90 days) | 26.7 | 13.8 |
 | bootstrap | composite | R=0 (new keys) | 34.8 | 5.6 |
-| bootstrap | composite | R=0.4 (as honest) | 19.0 | 21.4 |
-| bootstrap | composite | R=1 (kept paying 90 days) | 13.4 | 27.0 |
+| bootstrap | composite | R=0.4 (as honest) | 17.8 | 22.6 |
+| bootstrap | composite | R=1 (kept paying 90 days) | 8.7 | 31.7 |
 | mature | fees | R=0 (new keys) | 213.3 | -172.9 |
 | mature | fees | R=0.4 (as honest) | 213.3 | -172.9 |
 | mature | fees | R=1 (kept paying 90 days) | 213.3 | -172.9 |
@@ -51,11 +51,11 @@ A counted client must settle the ticket once per period, so a client costs `tick
 | env | reading | clients a $5/day flow carries | flow that carries 40 clients (USD/day) | cost to cap, fee metric | cost to cap, composite | composite profit/day |
 | --- | --- | --- | --- | --- | --- | --- |
 | bootstrap | $100/day | 10 | 20.00 | 26.7 | 34.8 | 5.6 |
-| bootstrap | $100/week (SPEC §3/§6) | 10 | 20.00 | 26.7 | 34.8 | 5.6 |
-| bootstrap | $100/month (old §3) | 10 | 20.00 | 26.7 | 34.8 | 5.6 |
+| bootstrap | $100/week (SPEC §3/§6) | 40 | 2.86 | 26.7 | 34.8 | 5.6 |
+| bootstrap | $100/month (old §3) | 40 | 0.67 | 26.7 | 34.8 | 5.6 |
 | mature | $100/day | 10 | 20.00 | 213.3 | 411.0 | -370.6 |
-| mature | $100/week (SPEC §3/§6) | 10 | 20.00 | 213.3 | 411.0 | -370.6 |
-| mature | $100/month (old §3) | 10 | 20.00 | 213.3 | 411.0 | -370.6 |
+| mature | $100/week (SPEC §3/§6) | 40 | 2.86 | 213.3 | 411.0 | -370.6 |
+| mature | $100/month (old §3) | 40 | 0.67 | 213.3 | 411.0 | -370.6 |
 
 ## 3. What the budget says
 

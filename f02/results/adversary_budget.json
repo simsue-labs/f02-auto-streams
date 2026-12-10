@@ -44,9 +44,9 @@
         "attack": "sybil clients (clients metric)",
         "env": "bootstrap",
         "buys": "40% of the pool with minimum-ticket keys",
-        "cost_per_day": 13.500000022759195,
+        "cost_per_day": 1.9285716916783713,
         "revenue_per_day": 43.2,
-        "profit_per_day": 26.92222219946303,
+        "profit_per_day": 38.49365053054385,
         "stopped_by": "C_CAP, sqrt(fees) in the composite, pool gate"
       },
       {
@@ -199,8 +199,8 @@
       "reading": "$100/week (SPEC \u00a73/\u00a76)",
       "fee_metric": 26.666667508834507,
       "composite": 34.8444445990026,
-      "clients_on_5_usd": 10,
-      "flow_for_40_clients": 20.0,
+      "clients_on_5_usd": 40,
+      "flow_for_40_clients": 2.8571428571428577,
       "profit_composite": 5.5777776232196254
     },
     {
@@ -208,8 +208,8 @@
       "reading": "$100/month (old \u00a73)",
       "fee_metric": 26.666667508834507,
       "composite": 34.8444445990026,
-      "clients_on_5_usd": 10,
-      "flow_for_40_clients": 20.0,
+      "clients_on_5_usd": 40,
+      "flow_for_40_clients": 0.6666666666666666,
       "profit_composite": 5.5777776232196254
     },
     {
@@ -226,8 +226,8 @@
       "reading": "$100/week (SPEC \u00a73/\u00a76)",
       "fee_metric": 213.33333370421315,
       "composite": 411.0222225790494,
-      "clients_on_5_usd": 10,
-      "flow_for_40_clients": 20.0,
+      "clients_on_5_usd": 40,
+      "flow_for_40_clients": 2.8571428571428577,
       "profit_composite": -370.6000003568272
     },
     {
@@ -235,8 +235,8 @@
       "reading": "$100/month (old \u00a73)",
       "fee_metric": 213.33333370421315,
       "composite": 411.0222225790494,
-      "clients_on_5_usd": 10,
-      "flow_for_40_clients": 20.0,
+      "clients_on_5_usd": 40,
+      "flow_for_40_clients": 0.6666666666666666,
       "profit_composite": -370.6000003568272
     }
   ],
@@ -273,15 +273,15 @@
       "env": "bootstrap",
       "metric": "composite",
       "retention": "R=0.4 (as honest)",
-      "cost_per_day": 19.00000006571645,
-      "profit_per_day": 21.422222156505775
+      "cost_per_day": 17.777778339223005,
+      "profit_per_day": 22.64444388299922
     },
     {
       "env": "bootstrap",
       "metric": "composite",
       "retention": "R=1 (kept paying 90 days)",
-      "cost_per_day": 13.401710020843893,
-      "profit_per_day": 27.02051220137833
+      "cost_per_day": 8.71111114975065,
+      "profit_per_day": 31.711111072471574
     },
     {
       "env": "mature",
