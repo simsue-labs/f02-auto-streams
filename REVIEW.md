@@ -1,0 +1,44 @@
+# Reviewer map — RFP 5 bullet by bullet
+
+Every item the RFP asks for, where it is answered, and what is still missing.
+Written so a reviewer can check the claim instead of trusting the prose.
+
+| RFP 5 asks for | Where | What it says |
+| --- | --- | --- |
+| Hard constraint: non-burn weights ≤ 1 at all times, including creation, removal, reweighting | `SPEC.md` §1, §4.1; `f02/sim/mechanism.py`; `test_invariants.py::WeightGuardrail`, `TableInvariants` | the envelope is a separate budget (`P_open`), so the header sum is true for any `w1`/`w2`; every mutation re-checks; the randomised suite runs 120 seeds × 160 ops |
+| f02 caps streams at 8; who gets a slot, how it is freed | `SPEC.md` §1, §2.2; `mechanism.py::occupied` | 5 market slots + 1 reserve; queued registrations count toward the cap; `MIN_LIFETIME` and `IDLE_EVICT` free a slot |
+| Every SWA write goes through the timelock and objection window | `SPEC.md` §4; `mechanism.py::_queue`, `challenge`, `_activate_due` | increases wait 7 days, decreases are immediate (safety-monotone), objections close 2 days after queueing |
+| Opening a stream: who, at what cost (lock/bond/burn), slot allocation under the cap, closing a dead stream | `SPEC.md` §2 | bond `B_min` = 30 days of the declared weight's payout; small fixed burn; handover price with a tenure bonus; idle streams become evictable |
+| Weight signal: which on-chain signal sets weights, smoothed against manipulation and flash attacks | `SPEC.md` §3; `f02/sim/signals.py` | `sqrt(fees)·sqrt(min(clients,40))·(1+retention)`; 30-day EMA; rate limit 0.3% of reward per crank |
+| Normalisation: how weights are scaled so the non-burn sum never exceeds 1, and where the remainder goes | `SPEC.md` §1, §4; `fixed.py::normalise` | water-filling into the pool, each stream capped at 40%; the rounding remainder is dropped to burn, never handed out |
+| Safety rails: per-stream caps, rate limits, minimum lifetime, emergency override | `SPEC.md` §6 (table), §6.4 | cap 40% of `P_open`; one increase per crank; 30-day minimum; governance may pause/cancel without a vote, never restore without the timelock |
+| Migration: how existing FIP-approved streams coexist | `SPEC.md` §7 | Phase 1 streams pinned; the open pool is carved from burn, not from `w1`/`w2`; legacy streams convert when their term ends |
+| Mechanism design, spec for SWA and f02 changes, attack analysis, comparison with Bittensor dTAO/Taoflow, simulation | `SPEC.md` §7.1; `ATTACKS.md`; `BITTAENSOR.md`; `f02/sim` | all present; the Bittensor section documents the June 2026 revert, which the RFP text predates |
+
+## What is *not* done yet (the grant's work)
+
+* the attribution interface is described, not implemented (`SPEC.md` §3.1 is a
+  draft event, not a reference indexer);
+* the simulation has no optimising attacker and no sensitivity sweep in the
+  submitted version — both are M2;
+* no external review yet (M3);
+* the FIP draft is an outline inside `SPEC.md` §7, not a standalone document
+  (M3).
+
+## Claims a reviewer can falsify in a minute
+
+1. `python3 -m unittest discover -s f02/tests -t .` — 18 tests, all pass.
+2. Break an invariant: change `MAX_STREAMS` to 9 in `mechanism.py` and watch
+   `test_table_never_exceeds_eight` fail.
+3. `python3 -m f02.sim.optimal` — the cost-to-cap table reproduces.
+4. `git clone` fresh and run both commands: `git status` stays clean, which is
+   what CI enforces.
+
+## Known weaknesses, stated
+
+* the fee-burn metric is *not* stronger than FPV at a uniform fee rate — the
+  document says so in §3 rather than hiding it;
+* five market slots cannot host a real market;
+* retention is unmeasurable for the first 90 days, so the pool gate carries that
+  window;
+* attribution is off the value path and indexer-dependent.
