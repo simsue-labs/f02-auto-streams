@@ -9,6 +9,7 @@ the RFP scopes it.
 
 ```
 SPEC.md        the design: slots, bonds, score, envelope, timelock, migration, the FIP
+FIP-DRAFT.md   the FIP itself: objects, calls, parameters, refusals, migration, open questions
 ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
@@ -102,6 +103,16 @@ time to the model, runs the suite that must notice, and restores the source afte
 | `owner-cap-disabled` | one owner can exceed the 40% pool cap | `test_owner_cap` |
 
 Last run 2026-12-11: 3/3 caught.
+
+## The FIP (M3)
+
+`FIP-DRAFT.md` is written so a core contributor can turn it into a numbered FIP
+without inventing anything: slot layout, `OpenStream` and handover, the score and
+its inputs, the `Attributed` event with its recomputation rules, the f02 change
+list, the refusal table, every parameter with its unit and who may change it,
+migration and rollback, and the open questions — including the one the indexer
+run made impossible to ignore, that the minimum ticket is not priced to what the
+cap earns.
 
 ## The reference indexer (M3)
 

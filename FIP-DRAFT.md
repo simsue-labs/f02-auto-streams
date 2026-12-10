@@ -1,0 +1,335 @@
+# FIP-DRAFT — Permissionless market streams in `f02` (the open pool)
+
+| | |
+| --- | --- |
+| Status | Draft for a core contributor to take forward |
+| Requires | FIP-0118 (stream table, `WeightRecord`, `ComputeWeight`, `QuarterlyGateCheck`) |
+| Touches | SWA stream table; `f02` stream list guardrail; `FilecoinPayV1` events (read-only) |
+| Reference implementation | this repository: `SPEC.md`, `ATTACKS.md`, `f02/sim/`, `f02/indexer/`, `f02/results/` |
+| Author | SIMSUE Labs, for Filecoin Public Goods Funding R&D RFP 5 |
+
+This document is the FIP that `SPEC.md` §7 outlines. It is written so that a
+reader who has not seen this repository can implement the SWA write path from it,
+and so that a core contributor can turn it into a numbered FIP without inventing
+anything. Every number marked *initial* is a parameter, not a constant of the
+design, and every one is listed once, in §8.
+
+---
+
+## 1. Motivation
+
+The reward budget that pays consensus and service streams is committed, but the
+burn residual is not: it is the only part of the reward that no stream competes
+for. Five market slots out of eight stream records are a political instrument
+today, because every new stream needs an accepted FIP. That
+makes the table unable to host experiments that may fail — the reason the service
+stream itself needed FIP-0118 as a one-off. This FIP replaces the vote with a
+bonded market over a *fixed* envelope carved from the burn residual, so the sum
+constraint is true by construction rather than by review.
+
+**Non-goals.** This FIP does not change `w1` (consensus) or `w2` (service), does
+not touch `Claim`, `SetShares`, `ReplaceAddress` or the payable tables, does not
+deploy a contract to Filecoin Pay, and does not set any market stream's
+`Distribution` beyond making it `EXPLICIT` and owned by an escrow.
+
+---
+
+## 2. Terms
+
+| term | meaning |
+| --- | --- |
+| **record** | one entry in the f02 stream list: `Stream = { id, WeightRecord, Distribution }` (FIP-0118) |
+| **slot** | a position 1..8 in the ordered stream list |
+| **market slot** | slots 3..7, admitted by this FIP |
+| **reserve slot** | slot 8, core streams only, never sold |
+| **open envelope `P_open`** | the budget for all market slots together, carved from the burn residual |
+| **bond** | capital locked by a stream's opener, held by the SWA's bond vault |
+| **crank** | the SWA write that recomputes every market stream's weight (§5) |
+| **settlement** | a `FilecoinPayV1.RailSettled` log (read-only input to scoring) |
+
+---
+
+## 3. Stream table layout
+
+```
+slot 1  consensus      governed by FIP-0118, unchanged
+slot 2  service        governed by FIP-0118, unchanged
+slots 3..7  market     this FIP; weight 0 until allocated
+slot 8  reserve        core streams only; a market stream may never take it
+```
+
+`Σ_{all} w_i ≤ 1` continues to hold at every epoch, as FIP-0118 requires. This
+FIP adds a *second* bound that f02 enforces for the market class only:
+
+```
+Σ_{i ∈ market} w_i ≤ P_open        (P_open ≤ 5% initially; see §7)
+```
+
+Because `P_open` is carved from the burn residual, introducing the market never
+reduces an existing payout: burn is the only budget that shrinks.
+
+---
+
+## 4. Admission (`OpenStream`)
+
+```
+OpenStream(writer, distribution, bond, declared_weight, class="market")
+```
+
+1. **class** must be `market`; `core` is refused for slots 3..7, and `market` is
+   refused for slots 1, 2 and 8.
+2. **bond**: `B_min = max(BOND_FLOOR, 30 days × w_declared × R̄)`, where `R̄` is the
+   trailing 90-day mean daily payout per unit of weight. Refuse `bond < B_min`.
+3. **registration burn** `BURN_REG` (initial: 0.5% of `BOND_FLOOR`) to the burn
+   address. It is never returned and is the spam price.
+4. **slot**: the first free market slot, else the handover rule below, else revert.
+   The stream activates at `now + T_lock` — never immediately, so a stream cannot
+   be registered at a chosen weight just before a snapshot.
+5. **initial weight is 0.** Admission grants a slot, not a share.
+
+### 4.1 Handover (no free slot)
+
+An incumbent is **evictable** when `age ≥ MIN_LIFETIME` and it holds weight 0 for
+`IDLE_EVICT`, or when `age ≥ BID_AGE`. The challenger pays
+
+```
+handover_price = incumbent.bond × (1 + min(TENURE_BONUS_CAP, age / 365 days))
+```
+
+to the incumbent (transfer, not burn: the victim is compensated) and posts its own
+bond. The price is the anti-griefing device; an eviction that earns no weight ends
+in the challenger's own bond being slashed on exit (§4.2), so churn is negative-sum.
+
+### 4.2 Exit
+
+* voluntary: weight → 0 **immediately** (a decrease is safety-monotone), slot
+  frees at `now + T_lock`, bond returns after `EXIT_COOLDOWN`.
+* for cause (governance, §6.4 of SPEC): bond slashed to challenger and burn.
+
+---
+
+## 5. Scoring
+
+Every market stream's weight is a deterministic function of on-chain settlements
+and the parameters in §8. There is no discretionary scorer and no committee.
+
+### 5.1 Inputs
+
+For stream `i`, over a trailing window `W` (initial 90 days) ending at epoch `E`:
+
+| symbol | definition |
+| --- | --- |
+| `V_i` | gross settled amount on the rails bound to stream `i` (`totalSettledAmount`) |
+| `F_i` | fees kept by the protocol on the same rails: `networkFee + operatorCommission` |
+| `C_i` | distinct payers on those rails whose window volume ≥ `MIN_TICKET` |
+| `R_i` | share of those clients whose first payment predates `E − RETENTION` and who paid again within `ACTIVE` of `E` |
+| `feeWaived` | settlements with `networkFee == 0` contribute volume and clients, `0` to `F_i`, and are tagged (§5.4) |
+
+### 5.2 Score
+
+```
+score_i = sqrt(F_i) × sqrt(min(C_i, C_CAP)) × (1 + R_i)     (initial metric, "composite")
+```
+
+Compared metrics (the simulation scores all four, `f02/results/summary.md`):
+volume (`FPV`), fees, clients, and the composite above. The composite is the one
+this FIP proposes: `sqrt` makes one large wash flow buy less than proportionally,
+the client term rewards breadth but caps it, and `(1 + R)` pays for the one thing
+a wash flow cannot fake without paying for months.
+
+### 5.3 Smoothing and rate limit
+
+* `F_i`, `C_i` are smoothed with an EMA of half-life `EMA_HALF` before scoring;
+* one crank can raise a stream's weight by at most `RATE_MAX` of the total reward,
+  so no single proposal is a shock;
+* decreases are immediate and unlimited (safety-monotone).
+
+### 5.4 Attribution interface (the event any observer can recompute from)
+
+The indexer emits, per `(stream, payer, operator)` and per crank:
+
+```solidity
+event Attributed(
+    uint256 indexed streamId,
+    address indexed payer,
+    address indexed operator,
+    uint256 volumeUsd,   // 6-decimal USD, gross
+    uint256 feeUsd,      // 6-decimal USD, networkFee + operatorCommission
+    uint256 epoch        // the crank's epoch
+);
+```
+
+Rails are bound to a stream by their `validator` (the SRA hook); the pair is
+`(payer, validator)`, falling back to `operator` when the validator is zero. A
+`(payer, operator)` pair may be bound to exactly one stream — a second binding is
+a refusal, not an update. Recomputation rules, all mandatory:
+
+1. a settlement is scored once, keyed by `(blockHash, txHash, logIndex)`;
+2. `totalSettledAmount` must equal `netPayeeAmount + operatorCommission + networkFee`,
+   else the log is refused by name;
+3. a settlement with `settledUpTo` past a rail's `RailTerminated.endEpoch` is refused;
+4. a `RailCreated` that repeats a `railId` with different parties is refused; the
+   first is kept and the conflict is reported;
+5. "USD" means the settlement token is a 6-decimal USD stablecoin. A price feed is
+   deliberately *not* read: the score must be a pure function of logs and parameters.
+
+`f02/indexer/` implements exactly these rules, with the refusals covered by tests,
+and `f02/results/attribution.md` is a run of it.
+
+---
+
+## 6. Allocation (the crank)
+
+```
+target_i = normalise(score_i, P_open, CAP_i)          # water-filling, each ≤ CAP_i
+then cap by owner:  Σ_{i: owner} target_i ≤ OWNER_CAP  # 40% of P_open
+```
+
+* `normalise` distributes the envelope in proportion to scores, clipping each
+  stream at `CAP_i` and redistributing the surplus; the integer remainder is
+  **dropped to burn**, never handed out, so the sum can only be below `P_open`.
+* a stream below `DUST` earns no weight and starts the `IDLE_EVICT` clock.
+* The per-stream cap bounds a record; the **owner cap** bounds an actor. Without
+  it, one owner holding several streams takes the whole envelope
+  (`f02/results/split.md`: 40% → 73% → 86% → 94% with three to five streams).
+
+---
+
+## 7. The gate on `P_open` (the load-bearing parameter)
+
+An attacker's cost to reach `CAP_i` is `≈ (CAP_i / (1 − CAP_i)) × F_honest` under a
+fee-proportional metric, so the attack pays exactly when
+
+```
+CAP_i × P_open > cost_to_cap   ⇔   P_open > F_honest / (1 − CAP_i)
+```
+
+**Rule.** `P_open` may step up only when verified fee revenue of the market
+streams over the trailing 90 days is at least `(1 − CAP_i) × P_open` over the same
+window. Bootstrap: `P_open = 1%`, steps of +0.5% per quarter while the gate passes,
+ceiling 5% until a later FIP raises it.
+
+`f02/results/optimal.md` shows both sides: with a $40/day honest fee base and a
+$108/day pool a volume-metric attacker reaches the cap for $27/day and earns
+$43/day; with a $320/day base the same attack costs $214/day. The composite
+metric raises the small-base cost to $55/day.
+
+---
+
+## 8. Parameters (initial values, units, who may change)
+
+| parameter | initial | unit | meaning | changeable by |
+| --- | --- | --- | --- | --- |
+| `P_open` | 1% → 5% ceiling | fraction of reward | market envelope | gate (§7), timelocked |
+| `CAP_i` | 40% of `P_open` | fraction of `P_open` | one stream's maximum | FIP |
+| `OWNER_CAP` | 40% of `P_open` | fraction of `P_open` | one owner's streams together | FIP |
+| `MIN_TICKET` | **provisional** — see §11 | USD per `PERIOD` per client | Sybil floor | FIP |
+| `C_CAP` | 40 | clients | Sybil ceiling on the client term | FIP |
+| `W` | 90 | days | scoring window | FIP |
+| `RETENTION` | 90 | days | age before a client can be retained | FIP |
+| `ACTIVE` | 30 | days | "still paying" window | FIP |
+| `EMA_HALF` | 30 | days | smoothing half-life | FIP |
+| `RATE_MAX` | 0.3% | fraction of reward per crank | maximum increase | FIP |
+| `T_lock` | 7 | days | timelock on increases and admissions | FIP |
+| `T_obj` | 2 | days | objection window inside the timelock | FIP |
+| `MIN_LIFETIME` | 30 | days | no day-trading of slots | FIP |
+| `IDLE_EVICT` | 30 | days at weight 0 | dead streams free their slot | FIP |
+| `EXIT_COOLDOWN` | 7 | days | no exit-reenter churn | FIP |
+| `BOND_FLOOR` | 30 days of `w × R̄` | FIL | minimum bond | FIP |
+| `BURN_REG` | 0.5% of `BOND_FLOOR` | FIL | registration burn | FIP |
+| `DUST` | 0 | score | below this, no weight | FIP |
+
+---
+
+## 9. Write path and the four refusals
+
+```
+ProposeWeights(epoch, weights[])      any address, posts a bond
+  ├─ SWA recomputes the vector from logs + parameters (deterministic)
+  ├─ first proposal that matches is accepted; a wrong one is ignored and loses gas
+  └─ accepted write is queued for T_lock, with an objection window of T_obj
+Challenge(write, recomputation)       anyone, posts a bond
+  └─ if upheld: write cancelled, challenger takes half the proposer's bond
+Apply(clip = true)                    at queue + T_lock
+  └─ weight is clipped again at apply time (queued writes can reorder)
+```
+
+The SWA must refuse (revert), not clip, these:
+
+| condition | why |
+| --- | --- |
+| a `market` write that would make `Σ market > P_open` | the envelope is the design |
+| a write to slot 1, 2 or 8 with `class = market` | reserve and governed slots are out of the market |
+| `bond < B_min` at admission | Sybil floor is capital, not identity |
+| a second binding of a `(payer, operator)` pair | attribution must be a function |
+| a weight increase on a stream younger than `MIN_LIFETIME` beyond `CAP_i × age / MIN_LIFETIME` | no early capture |
+| an apply that would break `Σ all ≤ 1` | FIP-0118's hard guardrail |
+
+---
+
+## 10. Migration and rollback
+
+1. **Freeze.** On activation, slots 1, 2 and 8 are frozen to their current records;
+   no market admission may target them.
+2. **Legacy streams.** A stream admitted by an accepted FIP keeps its slot with
+   `MIN_LIFETIME = ∞` until its term ends; the slot then converts to a market slot.
+3. **Bootstrap.** `P_open = 1%`; the gate (§7) is the only way up; ceiling 5%.
+4. **Rollback.** Setting `P_open = 0` halts allocation (weights of market streams
+   go to 0 on the next crank by the safety-monotone decrease rule) while leaving
+   records and bonds intact; bonds return through the normal exit path. No state
+   is destroyed, so rollback is reversible by raising `P_open` again.
+5. **No retroactive cuts.** Because `P_open` comes from the burn residual, no
+   existing stream's payout decreases when the market is introduced.
+
+---
+
+## 11. Open questions (stated, not hidden)
+
+1. **`MIN_TICKET` is not priced to what the cap earns.** `f02/results/attribution.md`
+   shows 40 keys paying exactly the provisional $100/week taking the whole
+   per-stream cap for about $3/day of network fee; pricing the cap at the reward it
+   captures implies a ticket two to three orders of magnitude higher at a
+   $50k–$200k/day reward. Until this is answered, either the ticket must be indexed
+   to `P_open × reward`, or the client term must require history as well as breadth
+   (the composite's `(1+R)` is not enough on its own), or `P_open` must start far
+   below 1%. **This is the largest open parameter in the design and the reason the
+   bootstrap ceiling is 5%, not 3%.**
+2. **Attribution cost.** `F_i`/`C_i` are cheap off-chain and expensive on-chain. The
+   design keeps scoring off the value path (proposers pay gas, a wrong proposal
+   loses gas, not funds), but nobody has priced a proposer market.
+3. **Bond valuation.** `B_min` uses a trailing payout estimate; a violent FIL price
+   move makes it stale. A per-epoch re-quote is left open.
+4. **Cartel of five.** `OWNER_CAP` stops one owner with several streams; it cannot
+   stop five distinct owners that coordinate. That is inherent to a five-slot
+   market, and the reason `P_open` starts small.
+5. **Fee-waiver policy.** §5.1 counts `networkFee == 0` settlements for volume and
+   clients with zero fee. A fee-waiver programme could therefore buy client breadth
+   for free; the tag exists so a future FIP can discount it, but the discount rule
+   is not specified here.
+
+---
+
+## 12. Reference implementation and how to check this document
+
+```
+f02/sim/            the model: fixed-point weights, the stream table, timelock, attacks
+f02/indexer/        the attribution interface: Filecoin Pay logs -> Attributed
+f02/tests/          54 tests; the invariant suite runs 500 seeds in ~2 s
+f02/results/        every table cited above, regenerated by the commands in README
+```
+
+A reviewer can check the three load-bearing claims in five minutes:
+
+1. `python3 -m unittest discover -s f02/tests -t .` — 54 tests pass on a clean clone.
+2. `python3 -m f02.indexer.demo` — attribution rebuilt from logs, identical under
+   shuffled, paged and duplicated delivery, refusals named.
+3. `python3 scripts/mutation_check.py` — break the guardrail, the timelock or the
+   owner cap, and the suite fails (3/3 caught).
+
+---
+
+## 13. Change log
+
+| date | change |
+| --- | --- |
+| 2026-12-11 | first draft: slot layout, envelope and gate, admission, scoring, attribution, f02 changes, parameters, refusals, migration, open questions |
