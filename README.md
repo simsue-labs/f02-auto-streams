@@ -12,7 +12,7 @@ SPEC.md        the design: slots, bonds, score, envelope, timelock, migration, t
 ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
-f02/tests/     the invariant suite (randomised op order) and the owner-cap tests (23 tests)
+f02/tests/     the invariant suite (randomised op order) and the owner-cap tests (24 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```

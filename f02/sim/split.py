@@ -97,7 +97,13 @@ def main() -> int:
                      f"| {r['share_with_owner_cap']:.0%} | ${r['cost_usd_per_day']:.1f} "
                      f"| ${r['break_even_pool_usd_per_day']:.1f} "
                      f"| {'yes' if r['pays_at_reference'] else 'no'} |")
-    lines += ["", "With the shipped per-stream cap the attacker's share grows with every stream "
+    lines += ["", "**What the owner cap costs an honest operator.** In an even five-slot market each "
+              "stream holds 20% of the envelope, so an honest owner with one stream (20%) or two "
+              "(40%) sits under a 40% owner cap and loses nothing; a third stream is where the cap "
+              "bites. That is the trade: the rule never touches an operator below two streams and "
+              "clips a three-stream concentration to 40%. "
+              "`test_honest_cost_of_the_owner_cap` measures both sides.", ""]
+    lines += ["With the shipped per-stream cap the attacker's share grows with every stream "
               "it registers, because each record is capped and nothing caps the owner. With an "
               "owner cap at 40% the extra streams buy nothing: cost rises linearly while the "
               "share is flat, so the best response is one stream, and the cap finally binds the "

@@ -61,6 +61,39 @@ class OwnerCap(unittest.TestCase):
         self.assertLessEqual(total, SCALE * 3 // 100)
         self.assertAlmostEqual(total, SCALE * 3 // 100, delta=SCALE // 1000)
 
+    def test_honest_cost_of_the_owner_cap(self):
+        # With five slots, an even market gives each stream 20% of the envelope.
+        # One or two streams stay under a 40% owner cap; three are clipped, and
+        # that is the price of the rule. Measured here, not assumed.
+        two, scores2 = build(owner_cap_frac=4, honest=0, attacker=0)
+        # one honest owner holding two streams, plus three other owners
+        slots = list(OPEN_SLOTS)
+        for i, slot in enumerate(slots[:2]):
+            two.register("big", 0, 1_000, slot=slot)
+            two.advance(two.cfg.timelock + 1)
+            scores2[slot] = SCALE // 100
+        for slot in slots[2:]:
+            two.register(f"small{slot}", 0, 1_000, slot=slot)
+            two.advance(two.cfg.timelock + 1)
+            scores2[slot] = SCALE // 100
+        targets = two.allocate(scores2)
+        big = sum(targets[s] for s in slots[:2])
+        self.assertAlmostEqual(big / two.cfg.pool, 0.4, delta=0.01)   # 2 streams = exactly the cap
+
+        three, scores3 = build(owner_cap_frac=4, honest=0, attacker=0)
+        for i, slot in enumerate(slots[:3]):
+            three.register("big", 0, 1_000, slot=slot)
+            three.advance(three.cfg.timelock + 1)
+            scores3[slot] = SCALE // 100
+        for slot in slots[3:]:
+            three.register(f"small{slot}", 0, 1_000, slot=slot)
+            three.advance(three.cfg.timelock + 1)
+            scores3[slot] = SCALE // 100
+        targets3 = three.allocate(scores3)
+        big3 = sum(targets3[s] for s in slots[:3])
+        self.assertLessEqual(big3, three.owner_cap)                   # clipped
+        self.assertAlmostEqual(big3 / three.cfg.pool, 0.4, delta=0.01)
+
     def test_pool_is_never_oversubscribed(self):
         for owner_cap in (0, 4, 10):
             t, scores = build(owner_cap_frac=owner_cap, honest=2, attacker=3)

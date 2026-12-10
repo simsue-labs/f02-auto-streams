@@ -361,7 +361,7 @@ outside f02 — the same shape as the service stream.
 ## 9. Reproduce
 
 ```
-python3 -m unittest discover -s f02/tests -t .     # invariants + owner cap, 23 tests
+python3 -m unittest discover -s f02/tests -t .     # invariants + owner cap, 24 tests
 python3 -m f02.sim.run                             # dynamic scenarios
 python3 -m f02.sim.optimal                         # cheapest path to the cap
 python3 -m f02.sim.split                           # one owner, several streams
