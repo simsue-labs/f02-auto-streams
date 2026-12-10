@@ -1,2 +1,95 @@
-# f02-auto-streams
-Permissionless streams for Filecoin f02 (FIP-0118 Phase 2 analogue): spec, attack analysis, and invariant-checked simulation. Response to Filecoin PGF R&amp;D RFP 5.
+# auto-streams — permissionless streams for f02, with the invariant proven
+
+Response to **Filecoin Public Goods Funding, R&D RFP 5: Automatic New Streams
+in the SWA**.
+
+The contribution is a mechanism design, a specification for `f02`/SWA changes,
+an attack analysis, and a simulation — nothing deployed, no governance vote, as
+the RFP scopes it.
+
+```
+SPEC.md        the design: slots, bonds, score, envelope, timelock, migration, the FIP
+ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with numbers
+BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
+f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents
+f02/tests/     the invariant suite (randomised op order, 120 seeds)
+f02/results/   generated tables (deterministic, regenerate with the commands below)
+```
+
+## The claim in one paragraph
+
+Anyone can open a stream by posting a bond and a small burn; a new stream enters
+at weight **0** and earns weight from a score built on fees, distinct paying
+clients and retention, smoothed over 90 days. All five market streams share a
+fixed **envelope** (`P_open`, carved out of the burn residual) so the f02
+guardrail `Σ w ≤ 1` is true by construction for any `w1`/`w2` schedule.
+Increases wait a 7-day timelock with a 2-day objection window and are clipped
+again at apply time; decreases are immediate. The envelope only grows when
+verified fee revenue justifies it — the same gate idea FIP-0118 already uses for
+the service stream.
+
+## Quick start
+
+No third-party dependencies, Python 3.10+.
+
+```bash
+python3 -m unittest discover -s f02/tests -t .   # 18 tests, all invariants
+python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
+python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
+```
+
+## Results (regenerate with the commands above)
+
+Cheapest spend to reach the 40% per-stream cap, versus the $43/day revenue that
+cap pays:
+
+| env (honest fee base) | volume | fees | clients | composite |
+| --- | --- | --- | --- | --- |
+| bootstrap ($40/day) | $27/day (**+$13.8/day**) | $27 (**+$13.8**) | $13.5 (**+$26.9**) | $55 (**−$0.6/day**) |
+| mature ($320/day) | $213 (−$2.8) | $213 (−$2.8) | $53.5 (−$0.7) | $431 (−$2.8) |
+| bootstrap, free rail | **$0 (+$40.4)** | $27 (+$13.8) | — | — |
+
+Two findings worth the reader's time:
+
+1. **A fee-burn metric is not a stronger metric than FPV while the fee rate is
+   uniform** — it is the same share, because every flow is scaled by `1/φ`. It
+   only separates where some volume pays no fee, and there it is essential.
+2. **The load-bearing parameter is the pool gate, not the metric.** An attack is
+   profitable exactly when `P_open > F_honest/(1 − CAP)`. The composite metric
+   roughly doubles the attacker's cost, which buys the pool room to run ahead of
+   demand; the gate is what keeps that safe.
+
+## Invariants (all tested)
+
+```
+Σ open weights ≤ P_open                     (envelope)
+P_open + w1 + w2 + BURN_FLOOR ≤ 1           (header)
+stream records ≤ 8, counting queued writes  (f02 cap)
+w_i ≤ 40% of P_open                         (per-stream cap)
+no increase active before its timelock      (delay)
+no eviction before MIN_LIFETIME             (tenure)
+```
+
+The randomised suite caught a real ordering bug during development: two queued
+increases, each valid when queued, could exceed the envelope when they landed in
+a different order. The fix — clip at apply time, not only at request time — is
+in `mechanism.py` and covered by `test_random_sequences`.
+
+## Layout
+
+* `f02/sim/fixed.py` — exact 1e-18 weight arithmetic; `normalise` water-fills and
+  can only undershoot the pool, never overshoot.
+* `f02/sim/mechanism.py` — the f02 stream table, SWA write path, timelock,
+  objection, admission/eviction, and the six invariants.
+* `f02/sim/agents.py`, `signals.py`, `run.py`, `optimal.py` — the economics.
+
+## Limits
+
+Five market slots cannot host a real market; this is a survivable bridge to an
+f02 with more records. Retention is unmeasurable for the first 90 days, so the
+gate, not the metric, carries that window. Attribution is indexer-recomputed
+off the value path. See `SPEC.md` §8.
+
+## Licence
+
+MIT.
