@@ -56,6 +56,13 @@ at 50 bps and a $100 ticket, $112 at 25 bps, $264 at 200 bps, $295 at a $500
 ticket, $197 if the per-stream cap is raised to 50%. Governance can read the
 number it needs off that table.
 
+With an **adaptive attacker** that re-picks its spend every 30 days against the
+live scores (`f02/results/adaptive.md`), the picture sharpens: client count alone
+is profitable in the bootstrap environment (**+$1.9k** over 180 days), the
+fee/volume metrics sit at break-even (**−$0.35k**), and the composite loses
+(**−$0.5k**); in the mature environment every attack loses. The 30-day EMA and
+7-day timelock, not just the metric, do that work.
+
 Two findings worth the reader's time:
 
 1. **A fee-burn metric is not a stronger metric than FPV while the fee rate is

@@ -189,9 +189,131 @@ def main() -> int:
             f"{r['attacker_cost_usd']:.0f} | {r['attacker_revenue_usd']:.0f} | "
             f"{r['attacker_profit_usd']:.0f} | {r['attacker_roi']} | {r['hhi']:.2f} |")
     (OUT / "summary.md").write_text("\n".join(lines) + "\n")
+
+    adaptive = [run_adaptive(m, e) for m in signals.all_metrics() for e in ("bootstrap", "mature")]
+    (OUT / "adaptive.json").write_text(json.dumps(adaptive, indent=2))
+    print("\nadaptive attacker:")
+    for r in adaptive:
+        print(f"  {r['env']:9s} {r['metric']:9s} spend=${r['adaptive_spend_usd']:.0f} "
+              f"revenue=${r['adaptive_revenue_usd']:.0f} profit=${r['adaptive_profit_usd']:.0f}")
     print("\nwrote", OUT / "scenarios.json", "and", OUT / "summary.md")
     return 0
 
+
+# ---------------------------------------------------------------------------
+# Adaptive attacker: re-picks its spend every 30 days from the current scores.
+# ---------------------------------------------------------------------------
+
+FEE = 0.005
+MIN_TICKET = 100.0
+CLIENT_COST = MIN_TICKET * FEE
+CLIENT_CAP = 40
+CAP = 0.4
+
+
+def _score(metric: str, fees: float, clients: float, ret: float) -> float:
+    if metric == "volume":
+        return fees / FEE
+    if metric == "fees":
+        return fees
+    if metric == "clients":
+        return clients
+    return (max(fees, 0.0) ** 0.5) * (min(clients, CLIENT_CAP) ** 0.5) * (1.0 + ret)
+
+
+def _best_spend(metric: str, honest_score: float, pool_value: float) -> tuple[float, float, float]:
+    """(fees/day, clients, spend/day) that maximises share*pool - spend."""
+    best = (0.0, 0.0, 0.0)
+    best_profit = 0.0
+    for clients in range(1, CLIENT_CAP + 1):
+        upkeep = clients * CLIENT_COST
+        lo, hi = 0.0, 4_000.0
+        for _ in range(40):                      # bisection on the fee spend
+            fees = (lo + hi) / 2
+            s = _score(metric, fees, float(clients), 0.0)
+            share = s / (s + honest_score) if s + honest_score > 0 else 0.0
+            profit = min(share, CAP) * pool_value - fees - upkeep
+            if profit > best_profit:
+                best_profit = profit
+                best = (fees, float(clients), fees + upkeep)
+            if share < CAP:
+                lo = fees
+            else:
+                hi = fees
+    return best
+
+
+def run_adaptive(metric: str, env: str) -> dict:
+    cfg = Config(pool=SCALE * 3 // 100, cap_frac=4, timelock=7, min_lifetime=30,
+                 challenge_window=2, dust_gate=0)
+    table = StreamTable(cfg)
+    alpha_n, alpha_d = alpha_for_half_life(30)
+    participants = {slot: p for slot, p in zip(OPEN_SLOTS, _env(env)["honest"])}
+    for p in participants.values():
+        table.register(owner=p.name, weight=0, bond=1_000)
+    table.advance(cfg.timelock)
+
+    atk = agents.wash("adaptive", 0.0, FEE)
+    slot = None
+    spend_total = 0.0
+    revenue_total = 0.0
+
+    for day in range(1, DAYS + 1):
+        if day == REGISTER_DAY:
+            table.register(owner=atk.name, weight=0, bond=10_000)
+        if slot is None:
+            for s in table.streams.values():
+                if s.owner == atk.name:
+                    slot = s.slot
+        # every 30 days, re-optimise against the honest scores as they stand
+        if day == REGISTER_DAY or (day > REGISTER_DAY and day % 30 == 0):
+            honest_score = 0.0
+            for sl, p in participants.items():
+                st = table.streams.get(sl)
+                if st is None:
+                    continue
+                honest_score += _score(metric, st.fees_ema / MICRO, st.clients_ema / MICRO,
+                                       st.retention / MICRO)
+            fees, clients, spend = _best_spend(metric, max(honest_score, 1e-9),
+                                               POOL_VALUE_PER_DAY)
+            atk.volume_per_day = fees / FEE
+            atk.clients = int(clients)
+            spend_total += spend * 30
+
+        scores = {}
+        for sl, p in participants.items():
+            st = table.streams.get(sl)
+            if st is None:
+                continue
+            f = agents.flow(p)
+            st.volume_ema = ema(st.volume_ema, _micro(f.volume), alpha_n, alpha_d)
+            st.fees_ema = ema(st.fees_ema, _micro(f.fees), alpha_n, alpha_d)
+            st.clients_ema = ema(st.clients_ema, _micro(f.clients), alpha_n, alpha_d)
+            st.retention = _micro(f.retention)
+            scores[sl] = signals.score(metric, agents.Flow(volume=st.volume_ema / MICRO,
+                                                           clients=st.clients_ema / MICRO,
+                                                           fees=st.fees_ema / MICRO,
+                                                           retention=st.retention / MICRO))
+        st = table.streams.get(slot) if slot else None
+        if st is not None and st.owner == atk.name:
+            f = agents.flow(atk)
+            st.volume_ema = ema(st.volume_ema, _micro(f.volume), alpha_n, alpha_d)
+            st.fees_ema = ema(st.fees_ema, _micro(f.fees), alpha_n, alpha_d)
+            st.clients_ema = ema(st.clients_ema, _micro(f.clients), alpha_n, alpha_d)
+            st.retention = 0
+            scores[slot] = signals.score(metric, agents.Flow(volume=st.volume_ema / MICRO,
+                                                             clients=st.clients_ema / MICRO,
+                                                             fees=st.fees_ema / MICRO,
+                                                             retention=0.0))
+            revenue_total += (st.weight / cfg.pool) * POOL_VALUE_PER_DAY
+
+        table.crank(scores)
+        table.advance(1)
+
+    return {"metric": metric, "env": env,
+            "adaptive_spend_usd": round(spend_total + REGISTRATION_BURN, 1),
+            "adaptive_revenue_usd": round(revenue_total, 1),
+            "adaptive_profit_usd": round(revenue_total - spend_total - REGISTRATION_BURN, 1)}
 
 if __name__ == "__main__":
     sys.exit(main())

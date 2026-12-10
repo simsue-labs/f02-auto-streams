@@ -1,0 +1,58 @@
+[
+  {
+    "metric": "volume",
+    "env": "bootstrap",
+    "adaptive_spend_usd": 4738.4,
+    "adaptive_revenue_usd": 4385.8,
+    "adaptive_profit_usd": -352.6
+  },
+  {
+    "metric": "volume",
+    "env": "mature",
+    "adaptive_spend_usd": 1452.5,
+    "adaptive_revenue_usd": 153.2,
+    "adaptive_profit_usd": -1299.3
+  },
+  {
+    "metric": "fees",
+    "env": "bootstrap",
+    "adaptive_spend_usd": 4738.4,
+    "adaptive_revenue_usd": 4385.8,
+    "adaptive_profit_usd": -352.6
+  },
+  {
+    "metric": "fees",
+    "env": "mature",
+    "adaptive_spend_usd": 1452.5,
+    "adaptive_revenue_usd": 153.2,
+    "adaptive_profit_usd": -1299.3
+  },
+  {
+    "metric": "clients",
+    "env": "bootstrap",
+    "adaptive_spend_usd": 2630.0,
+    "adaptive_revenue_usd": 4502.2,
+    "adaptive_profit_usd": 1872.2
+  },
+  {
+    "metric": "clients",
+    "env": "mature",
+    "adaptive_spend_usd": 815.0,
+    "adaptive_revenue_usd": 204.4,
+    "adaptive_profit_usd": -610.6
+  },
+  {
+    "metric": "composite",
+    "env": "bootstrap",
+    "adaptive_spend_usd": 3393.4,
+    "adaptive_revenue_usd": 2884.4,
+    "adaptive_profit_usd": -509.0
+  },
+  {
+    "metric": "composite",
+    "env": "mature",
+    "adaptive_spend_usd": 500.0,
+    "adaptive_revenue_usd": 0.0,
+    "adaptive_profit_usd": -500.0
+  }
+]
