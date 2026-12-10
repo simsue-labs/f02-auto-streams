@@ -102,7 +102,7 @@ time to the model, runs the suite that must notice, and restores the source afte
 | `increase-ignores-timelock` | an increase takes effect immediately | `test_invariants` |
 | `owner-cap-disabled` | one owner can exceed the 40% pool cap | `test_owner_cap` |
 
-Last run 2026-12-11: 3/3 caught.
+Last run 2026-12-11: 5/5 caught, including the reserve's forfeiture and the payoff plan's challenge.
 
 ## The FIP (M3)
 

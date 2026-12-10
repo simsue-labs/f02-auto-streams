@@ -35,6 +35,22 @@ MUTANTS = {
         "caught",
         "a weight increase takes effect immediately instead of after the timelock",
     ),
+    "forfeit-keeps-the-holdback": (
+        "f02/indexer/reserve.py",
+        "        lost = self.held()",
+        "        lost = 0  # mutant: a proven challenge takes nothing back",
+        "f02.tests.test_reserve",
+        "caught",
+        "a forfeited stream would keep its holdback and be paid it later",
+    ),
+    "payoff-ignores-the-challenge": (
+        "f02/indexer/payoff.py",
+        "        if challenge_day is not None and day == challenge_day:",
+        "        if False:  # mutant: the challenge never forfeits",
+        "f02.tests.test_payoff",
+        "caught",
+        "a challenge inside the holdback would still pay the attacker",
+    ),
     "owner-cap-disabled": (
         "f02/sim/mechanism.py",
         "        if self.cfg.owner_cap_frac <= 0 or not targets:",

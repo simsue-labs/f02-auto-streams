@@ -57,4 +57,4 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 A suite that cannot fail proves nothing. `python3 scripts/mutation_check.py` applies one mutant at
 a time and requires the matching test to notice: `weights-may-exceed-one`, `increase-ignores-timelock`
-and `owner-cap-disabled` are all caught (3/3, 2026-12-11). The source is restored after each run.
+`owner-cap-disabled`, `forfeit-keeps-the-holdback` and `payoff-ignores-the-challenge` are all caught (5/5, 2026-12-11). The source is restored after each run.
