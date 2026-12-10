@@ -19,8 +19,9 @@ Written so a reviewer can check the claim instead of trusting the prose.
 
 * the attribution interface is described, not implemented (`SPEC.md` §3.1 is a
   draft event, not a reference indexer);
-* the simulation has no optimising attacker and no sensitivity sweep in the
-  submitted version — both are M2;
+* the simulation's attacker is adaptive (re-optimises every 30 days) and there
+  is a parameter sweep, but neither is calibrated against real Filecoin Pay
+  volume distribution — that calibration is M2;
 * no external review yet (M3);
 * the FIP draft is an outline inside `SPEC.md` §7, not a standalone document
   (M3).
