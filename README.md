@@ -2,7 +2,7 @@
 
 **One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
 
-**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `169 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+**60-second start** (the model and the tests have no third-party dependencies, Python 3.10+; the report generator is the one exception, see *The simulation report*): `python3 -m unittest discover -s f02/tests -t .` → `169 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
 
 **Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
 
@@ -39,7 +39,9 @@ the service stream.
 
 ## Quick start
 
-No third-party dependencies, Python 3.10+.
+No third-party dependencies, Python 3.10+, for the model, the tests and the indexer. The report
+generator needs `matplotlib` and `reportlab` (`pip install matplotlib reportlab`); it is the only
+part of the repository that does, and CI installs them in its own job.
 
 ```bash
 python3 -m unittest discover -s f02/tests -t .   # 169 tests
