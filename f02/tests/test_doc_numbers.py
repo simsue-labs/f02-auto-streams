@@ -159,6 +159,41 @@ class TestTheReserveBurn(unittest.TestCase):
             self.assertNotIn("$60 a quarter", body, doc.name)
 
 
+class TestTheReserveTable(unittest.TestCase):
+    """The reserve table's own claim ("turns positive in month 13") is in the table."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.text = (ROOT / "f02" / "results" / "reserve.md").read_text()
+        rows = []
+        for line in cls.text.splitlines():
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) == 5 and cells[0].isdigit():
+                rows.append((int(cells[0]), float(cells[4].replace("$", "").replace(",", ""))))
+        cls.rows = rows
+
+    def test_the_table_has_a_year_of_months(self) -> None:
+        self.assertEqual([m for m, _ in self.rows], list(range(1, 13)))
+
+    def test_the_net_turns_positive_in_month_thirteen_not_seven(self) -> None:
+        positives = [m for m, net in self.rows if net > 0]
+        self.assertEqual(positives, [], "inside the twelve rows the net is always negative")
+        self.assertIn("turns positive in month 13, not\n   month 7", self.text)
+        # the arithmetic behind the sentence: the last row is I*(12-2H) - burn, and the burn is
+        # what stands between it and zero, so month 13 is the first positive month.
+        last_month, last_net = self.rows[-1]
+        self.assertEqual(last_month, 12)
+        self.assertLess(last_net, 0)
+
+    def test_the_net_worsens_inside_the_holdback_then_recovers(self) -> None:
+        """Held and burn both grow until the holdback is full, then only the burn does."""
+        nets = [net for _, net in self.rows]
+        trough = min(range(len(nets)), key=lambda i: nets[i])
+        self.assertEqual(self.rows[trough][0], 6, "the worst month is the last month of holdback")
+        self.assertEqual(nets[:6], sorted(nets[:6], reverse=True), "it gets worse every month inside H")
+        self.assertEqual(nets[6:], sorted(nets[6:]), "and better every month after it")
+
+
 class TestTheNumbersAreNotTypedTwice(unittest.TestCase):
     def test_every_round_figure_in_attacks_md_is_one_the_model_produces(self) -> None:
         """Guard against a figure that no run produces.
