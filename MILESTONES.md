@@ -39,8 +39,13 @@ governance vote (out of scope per the RFP).
 * The attribution interface as a draft FRC text: `Attributed(...)` event,
   recomputation rules, fee-waiver tagging, and a reference indexer that rebuilds
   weights from Filecoin Pay settlement events on Calibration.
-  **Indexer done** (`f02/indexer/`, 30 tests, `f02/results/attribution.md`);
-  the FRC text remains.
+  **Indexer done** (`f02/indexer/`, 30 tests, `f02/results/attribution.md`).
+  **FRC draft done** (`FRC-DRAFT.md`): the event with ABI types and encoding, the
+  recomputation steps, the fee-waiver rule and why volume and fee are independent,
+  every refusal by name, what a conformant consumer must do, the parameter table
+  with who may change each one, the reference run's own numbers, three stated limits
+  and five open questions. It still needs to be opened upstream — that is an action
+  under the project's name, so it is the one part not done here.
 * A red-team pass with an explicit adversary budget: for each attack in
   `ATTACKS.md`, the cheapest path to the cap under the recommended parameters,
   and the parameter change that would close it.

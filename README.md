@@ -197,6 +197,7 @@ in `attribution.md` and in `SPEC.md` §8.
   objection, admission/eviction, and the six invariants.
 * `f02/sim/agents.py`, `signals.py`, `run.py`, `optimal.py` — the economics.
 * `report/simulation.pdf`, `scripts/report.py` — the M2 report and the generator that keeps it true.
+* `FRC-DRAFT.md` — the M3 attribution interface as an FRC-ready text: event, rules, refusals.
 
 ## Limits
 
