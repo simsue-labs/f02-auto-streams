@@ -26,6 +26,13 @@ cap**, because the cap is the most an attacker can win.
 
 ## 1. Wash trading
 
+**What actually carries the defence.** Of the three terms in `sqrt(F) · sqrt(min(C, C_CAP)) · (1 + R)`,
+only `F` is expensive to buy: a client at the minimum ticket that also paid once ~90 days earlier
+satisfies `C` and `R` for about $1.00 of fee, and `C_CAP = 40` bounds that at roughly $40 per
+window. So the fee term and the pool gate are the defences; the client count and retention are
+signals, and reading them as the defence is the mistake this section is written to prevent
+(`review/AI-REVIEW.md` finding 1).
+
 A wash trader settles volume `V` and gets `V` back; what it loses is the fee
 `φV` plus the opportunity cost of the capital in flight.
 

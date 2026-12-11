@@ -148,6 +148,14 @@ S_i = sqrt(F_i) · sqrt(min(C_i, C_CAP)) · (1 + R_i)
 | `F_i` | EMA of network fees paid by attributed clients (USD/day) | a wash payment burns the fee and gets nothing back; `sqrt` makes the marginal dollar buy less |
 | `C_i` | EMA of distinct paying client keys above `MIN_TICKET` ($100/week) | each counted client must move real money every week; splitting a wash flow into keys pays only up to `C_CAP = 40` |
 | `R_i` | share of clients still paying after 90 days | cannot be bought at all; it must survive 90 days of fees |
+
+**How much of the score is actually bought with money.** `C` and `R` are not free, but they
+are cheap: a client at exactly `MIN_TICKET` that also paid once ~90 days earlier satisfies both
+for a fee of 0.5% x $200 = **$1.00**, and `C_CAP = 40` bounds the purchase at roughly **$40 per
+window** — less than one day of the model's pool. So the terms that carry the defence are `F`
+and the gate, not `C` and `R`; a governance that reads the formula as "clients and retention
+protect us" is reading it backwards. `ATTACKS.md` §1 says the same in the attack framework, and
+`review/AI-REVIEW.md` finding 1 is where this was raised.
 | `C_CAP` | client-count cap | stops a Sybil swarm from owning the score with minimum tickets |
 | `OWNER_CAP` | 40% of `P_open` per owner, across all its streams | stops one owner from multiplying the per-stream cap by registering more streams (`results/split.md`) |
 
@@ -207,6 +215,14 @@ for each open stream:  if target_i < w_i:  write now                 (down)
   add cost (`k × $55/day` plus `k × $500` burn), so one stream is the best
   response. This is the same lesson as the client cap in the sibling RFP: a cap
   that does not bind the economic actor is a suggestion.
+* **The gate bounds one actor, and the pair is priced separately.** `P_open <= k x
+  F_honest` answers "at what pool does one attacker profit". Two coordinated owners
+  target 80% of the pool across two records; `results/adversary_budget.md` prices them
+  at $160/day of spend for $86.4/day of revenue in the bootstrap environment (and
+  $4,000 for $2,400 at the reference scale), so the pair loses on the fee bill rather
+  than on the gate. The share actually paid is also below the target: a share above
+  `OWNER_CAP` is withheld and **burned**, never redistributed (redistribution would
+  reward being capped), so the cartel rows describe intent, not payment.
 * **Apply-time clamp:** when a queued write lands, it is clipped to
   `P_open − Σ other weights`. A write that was valid when queued can become too
   large when another write lands first; the clamp makes the envelope true for

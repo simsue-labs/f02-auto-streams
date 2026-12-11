@@ -51,6 +51,13 @@ governance vote (out of scope per the RFP).
   and the parameter change that would close it.
 * Two independent reviews (external reviewer plus an AI reviewer) with the
   responses published in `review/`.
+  **AI review done** (`review/AI-REVIEW.md`): six findings, each with the measurement
+  that supports it and a response — retention is purchasable for about $1 per client per
+  window, the gate bounds one actor (the cartel is priced separately), a free rail makes the
+  volume metric free, the one profitable adaptive run is the clients metric, the owner cap
+  burns rather than redistributes, and honest demand is not strategic in the model. Three
+  changed documents, three were accepted as stated limitations. **The external (human)
+  review is not here and is not claimed.**
 * Handover: a single `FIP-DRAFT.md` a core contributor can turn into a FIP, and
   a 30-minute walkthrough recording.
 * Acceptance: the FRC draft describes every field and every refusal; a reader
