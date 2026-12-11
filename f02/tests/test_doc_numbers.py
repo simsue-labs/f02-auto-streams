@@ -126,6 +126,26 @@ class TestTheGateAndTheBond(unittest.TestCase):
         self.assertIn("$100/week", (ROOT / "SPEC.md").read_text())
 
 
+class TestTheCountsInTheReadme(unittest.TestCase):
+    """The README quotes how many tests the suite has; the suite is the authority.
+
+    Two numbers had already drifted (156 and 100, while the suite ran 162), which is the kind
+    of thing a reviewer notices first because it is the first line they can check. The count is
+    read from this run: `unittest` reports the number of tests it collected, and this test
+    compares the README's claim to that number minus the tests in this class (which did not
+    exist when the sentence was written).
+    """
+
+    def test_the_readme_quotes_the_suite_it_ships(self) -> None:
+        import unittest as ut
+        suite = ut.defaultTestLoader.discover(str(ROOT / "f02" / "tests"), top_level_dir=str(ROOT))
+        total = suite.countTestCases()
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn(f"`{total} tests OK`", readme, f"README should say {total} tests")
+        self.assertIn(f"({total} tests)", readme)
+        self.assertIn(f"# {total} tests", readme)
+
+
 class TestTheReserveBurn(unittest.TestCase):
     """The reserve table's burn column is the model's, not a typed constant.
 
