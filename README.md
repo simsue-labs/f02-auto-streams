@@ -2,7 +2,7 @@
 
 **One line:** a permissionless stream market for Filecoin `f02` whose guardrails are proven by invariant tests, not described — bonds, a fee-based score, an owner cap and a rolling reserve.
 
-**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `163 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
+**60-second start** (no third-party dependencies, Python 3.10+): `python3 -m unittest discover -s f02/tests -t .` → `169 tests OK`; then `python3 -m f02.indexer.demo` → `f02/results/attribution.md`.
 
 **Read next:** [REVIEW.md](REVIEW.md) (constraints → code → proof) · [FIP-DRAFT.md](FIP-DRAFT.md) · [f02/results/attribution.md](f02/results/attribution.md) (what a stream pays, and what a challenge takes back).
 
@@ -20,7 +20,7 @@ ATTACKS.md     wash trading, Sybil, cartel, collusion, griefing, flash — with 
 BITTAENSOR.md  what Bittensor's dTAO/Taoflow actually did, and what to copy
 f02/sim/       the model: fixed-point weights, f02/SWA state machine, agents,
                the adversary budget (one parameter set, every attack priced)
-f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit, the documents' own citations, and the figures those documents quote (163 tests)
+f02/tests/     the invariant suite, owner-cap tests, the gate model, the reserve, its payoff plan and the real-log audit, the documents' own citations, and the figures those documents quote, plus the report the simulation ships (169 tests)
 f02/results/   generated tables (deterministic, regenerate with the commands below),
                including `split.md`: one owner's share when it holds several streams
 ```
@@ -42,11 +42,28 @@ the service stream.
 No third-party dependencies, Python 3.10+.
 
 ```bash
-python3 -m unittest discover -s f02/tests -t .   # 163 tests
+python3 -m unittest discover -s f02/tests -t .   # 169 tests
 python3 -m f02.sim.run                           # dynamic scenarios -> f02/results/scenarios.json
 python3 -m f02.sim.optimal                       # cost to cap per metric -> f02/results/optimal.md
 python3 -m f02.sim.sensitivity                   # break-even pool per parameter -> f02/results/sensitivity.md
 ```
+
+## The simulation report (M2)
+
+M2 asks for a written report, not only tables: `report/simulation.pdf`, 8-12 pages, with
+the raw CSV behind every figure. It is generated, not written:
+
+```bash
+python3 scripts/report.py           # re-run the models, rebuild report/simulation.pdf
+python3 scripts/report.py --check   # same, and fail if a table no longer matches the runs
+```
+
+The report prices one attack plan and then an attacker that re-plans each period, shows
+why splitting across streams raises the pool an attack needs, derives the gate, walks the
+parameter sweep, prints the recommendation with the reason for each number, and ends with
+a section on where the model is wrong. Every figure's CSV is in `report/data/`, and CI
+rebuilds the report on each push, so the PDF cannot describe a run the code no longer
+produces.
 
 ## Results (regenerate with the commands above)
 
@@ -179,6 +196,7 @@ in `attribution.md` and in `SPEC.md` §8.
 * `f02/sim/mechanism.py` — the f02 stream table, SWA write path, timelock,
   objection, admission/eviction, and the six invariants.
 * `f02/sim/agents.py`, `signals.py`, `run.py`, `optimal.py` — the economics.
+* `report/simulation.pdf`, `scripts/report.py` — the M2 report and the generator that keeps it true.
 
 ## Limits
 

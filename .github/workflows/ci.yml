@@ -30,3 +30,19 @@ jobs:
         run: git diff --exit-code f02/results
       - name: every mutant must be caught
         run: python3 scripts/mutation_check.py
+
+  report:
+    # M2 asks for report/simulation.pdf and the CSVs behind every figure. A committed
+    # PDF that a later run has outgrown is worse than no PDF, because a reviewer trusts
+    # it, so CI rebuilds the report from the committed generators and fails if any table
+    # no longer matches the run outputs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the plotting stack
+        run: pip install --quiet matplotlib reportlab
+      - name: the report is the document these runs produce
+        run: python3 scripts/report.py --check

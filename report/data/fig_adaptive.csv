@@ -1,0 +1,9 @@
+metric,env,adaptive_spend_usd,adaptive_revenue_usd,adaptive_profit_usd
+volume,bootstrap,4738.4,4385.8,-352.6
+volume,mature,1452.5,153.2,-1299.3
+fees,bootstrap,4738.4,4385.8,-352.6
+fees,mature,1452.5,153.2,-1299.3
+clients,bootstrap,2630.0,4502.2,1872.2
+clients,mature,815.0,204.4,-610.6
+composite,bootstrap,3393.4,2884.4,-509.0
+composite,mature,500.0,0.0,-500.0

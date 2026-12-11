@@ -1,0 +1,4 @@
+env,gate_max_pool_usd_day,pool_as_modelled,cost_per_day,revenue_per_day,profit_per_day
+bootstrap,66.6667,108.0000,26.6667,26.6667,-2.7778
+mature,533.3333,108.0000,213.3333,213.3333,-2.7778
+reference,1666.6667,3000.0000,666.6667,666.6667,-2.7778
