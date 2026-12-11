@@ -65,7 +65,9 @@ why splitting across streams raises the pool an attack needs, derives the gate, 
 parameter sweep, prints the recommendation with the reason for each number, and ends with
 a section on where the model is wrong. Every figure's CSV is in `report/data/`, and CI
 rebuilds the report on each push, so the PDF cannot describe a run the code no longer
-produces.
+produces. What CI compares is the tables and the run outputs, not the PDF's bytes:
+font and matplotlib versions move the bytes of an identical document, and a byte check
+would fail on a machine change rather than on a number.
 
 ## Results (regenerate with the commands above)
 
